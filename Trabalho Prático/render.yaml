@@ -1,0 +1,22 @@
+﻿databases:
+  - name: ecolog-db
+    databaseName: ecolog_db
+    user: ecolog_user
+    plan: free
+
+services:
+  - type: web
+    name: ecolog-backend
+    runtime: docker
+    plan: free
+    rootDir: código-fonte/backend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: ecolog-db
+          property: connectionString

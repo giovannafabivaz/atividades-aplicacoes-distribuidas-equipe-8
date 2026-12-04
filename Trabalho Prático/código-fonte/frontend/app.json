@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "EcoLog",
+    "slug": "ecolog-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#2D7A4C"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2D7A4C"
+      },
+      "package": "br.gov.mg.novalima.ecolog"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "scheme": "ecolog",
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

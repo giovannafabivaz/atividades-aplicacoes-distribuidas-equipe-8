@@ -2,10 +2,6 @@
 .env
 # Ferramentas auxiliares locais não compõem o código de aplicação entregue.
 .tools/
-# Classes compiladas, relatórios e JAR são gerados pelo Maven e não vão para o Git.
-target/
-# Cache local de dependências Maven; cada ambiente baixa suas próprias cópias.
-.m2/
 # Ignora também variantes locais de configuração, como .env.local.
 .env.*
 # A exceção ! permite um eventual modelo público, desde que contenha só exemplos fictícios.

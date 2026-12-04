@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node"] },
   "include": ["src/**/*.ts", "src/**/*.json"],
-  "exclude": ["node_modules", "dist", "src/main", "src/test", "Testes"]
+  "exclude": ["node_modules", "dist", "Testes"]
 }

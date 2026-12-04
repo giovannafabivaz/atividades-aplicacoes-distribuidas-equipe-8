@@ -212,3 +212,36 @@ Testes executados em 24/11/2026 no ambiente publicado.
 - **Perfil sem login:** no teste local (AU6), o Perfil abriu com dados genéricos; no ambiente publicado (S1), `/perfil` redirecionou ao login. A diferença provavelmente vem do ambiente.
 - **Contagens diferentes** (16 × 18 doações; 32 × 33 usuários) refletem registros criados entre as rodadas de teste, não um defeito.
 - **Pendências:** latência após inatividade (S10), aplicativos nativos Android e iOS, autenticação no ambiente publicado, confirmação de que quantidade e observações do agendamento são salvas, e evidências detalhadas dos testes de mapa. Os trechos de código citados no documento de segurança não estavam no arquivo recebido.
+
+## 4.10 Atualizações após os testes (dezembro de 2026)
+
+Os resultados das seções 4.1 a 4.9 registram o que foi observado em 24 e 25/11/2026 e foram mantidos sem alteração. Depois dessas rodadas, o back-end foi reescrito em **Node.js + Express + TypeScript** sobre o mesmo banco, e as correções abaixo foram implementadas no código. Elas são cobertas por testes automatizados ou verificadas no código-fonte, mas **ainda precisam ser retestadas em um ambiente publicado** antes de alterar o status dos testes originais.
+
+| Correção (seção 4.7) | Situação no código | Testes relacionados |
+|---|---|---|
+| Atualização de perfil e CORS nas respostas de erro | `PATCH /api/usuarios/me` implementado; respostas 401, 404 e 405 com CORS e JSON | D1, D2 |
+| Recusa com justificativa e sugestão de nova data | `PATCH /api/agendamentos/{id}/status` (recusa com justificativa gravada na auditoria) e `POST /api/agendamentos/{id}/propostas`, com aceite ou recusa pelo cidadão | AG9, AG10, G2 |
+| Painel do gestor filtrado | A lista de agendamentos do gestor considera apenas os pontos que ele administra | G3 |
+| Endpoint inexistente da triagem | Removido; a conclusão exige o peso e grava o impacto na mesma transação | G7 |
+| Indicadores de impacto em fonte única | Cálculo único no back-end (fatores por material, 15 pontos por kg), estorno ao desfazer a conclusão e telas lendo `GET /api/usuarios/me/impacto` | AG13, AG14, D9, G7, A4 |
+| Agendamentos simultâneos | Horário já reservado no mesmo ponto é recusado com 409 | AG15 |
+| Datas passadas e posse do agendamento | Datas passadas recusadas com 400; cancelar e excluir só agendamentos do próprio cidadão | D4, D8 |
+| Validação de CPF/CNPJ | Dígitos verificadores validados no cadastro, no front-end e no back-end | S4 |
+| Paginação no servidor | Usuários, doações e histórico de auditoria paginados na API | P6, P7, P8 |
+| `/agendamento/novo` sem sessão | Redireciona ao login | S1 |
+| Função `dev-bypass-token` | Removida do código | S2 |
+| Perfil confirmado no servidor e sessão expirada | Áreas do gestor e do admin confirmam o perfil em `/usuarios/me`; em 401 a sessão é limpa | S3, D7, G5, G8, T5 |
+| Troca de sessão entre abas | O app detecta a mudança de usuário em outra aba e recarrega a sessão | Nota da seção 4.5 |
+| Sessão do cidadão após F5 | A tela de boas-vindas não ocupa mais a rota inicial, que escondia a sessão salva | AG5 |
+| Rolagem horizontal em 320 e 390 px | Ajustes de quebra de linha e de tamanho nas telas do cidadão | AU7 |
+| Página 404 e `/_sitemap` | Página própria em português; `/_sitemap` redireciona ao início | S6 |
+| Cabeçalhos de segurança | Definidos no `vercel.json` | S7 |
+| Limite dos campos de texto | `maxLength` de 100 no volume e de 500 nas observações | S8 |
+
+**Demais mudanças:**
+
+* A API passou a seguir o padrão REST, com recursos no plural, sem verbos no caminho, códigos 200, 201, 204, 400, 401, 403, 404, 405 e 409 e erros no formato `{ "erro": "..." }`. O contrato está documentado em OpenAPI.
+* Foi incluído o CRUD de conteúdos educativos (tela do administrador e leitura pelo cidadão na tela Sobre).
+* A suíte automatizada do back-end atual tem **146 testes**, todos aprovados, executados com banco simulado (os 54 testes citados nas seções anteriores referem-se à versão avaliada em novembro). A execução real das consultas no Supabase ainda precisa ser validada.
+
+**Pendentes ou ainda não verificados:** a correção de textos e o formato das datas (D9, A4), a remoção dos dados de teste do ambiente publicado (A5), a medição do *cold start* (S10), a validação nos aplicativos nativos Android e iOS e as sugestões de melhoria da seção 4.8.

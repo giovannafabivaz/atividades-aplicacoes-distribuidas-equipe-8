@@ -20,7 +20,7 @@ export interface Rota {
    * lista = perfis permitidos (GESTOR e ADMINISTRADOR também precisam estar HOMOLOGADO).
    */
   perfis?: Perfil[];
-  /** Status HTTP de sucesso (padrão 200). */
+  /** Status HTTP de sucesso (padrão 200; 204 responde sem corpo). */
   status?: number;
   /** Mensagem devolvida em erro inesperado (500). */
   erro: string;
@@ -71,7 +71,8 @@ export function criarHandler(ctx: Contexto, rota: Rota): RequestHandler {
       const entrada = lerEntrada(req);
       if (rota.idInvalido && !idPositivo(entrada.params.id)) throw new ApiError(400, rota.idInvalido);
       const resultado = await rota.executar(ctx, entrada, usuario);
-      res.status(rota.status ?? 200).json(resultado);
+      if (rota.status === 204) res.status(204).end();
+      else res.status(rota.status ?? 200).json(resultado);
     } catch (erro) {
       if (erro instanceof DatabaseError && erro.code && rota.conflitos) {
         const mensagem = rota.conflitos[erro.code as "23503" | "23505"];

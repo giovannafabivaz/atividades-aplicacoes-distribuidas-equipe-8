@@ -96,26 +96,46 @@ export async function editar(ctx: Contexto, r: Entrada, u: Usuario): Promise<Reg
   return envelope("Agendamento atualizado com sucesso!", "agendamento", linhas);
 }
 
-export async function cancelar(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+/**
+ * PATCH /agendamentos/:id/status — porta única para mudar o status:
+ * - CANCELADO pelo cidadão: cancela o próprio agendamento;
+ * - CANCELADO pelo gestor/admin: recusa a doação (exige justificativa);
+ * - PENDENTE, APROVADO ou CONCLUIDO: fluxo do gestor/admin (com reversão e impacto).
+ */
+export async function alterarStatus(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+  const novo = texto(r.body.status);
+  if (novo === "CANCELADO") return u.perfil === "CIDADAO" ? cancelar(ctx, r, u) : recusar(ctx, r, u);
+  if (u.perfil === "CIDADAO") throw new ApiError(403, "O cidadão só pode cancelar o próprio agendamento.");
+  return atualizarStatus(ctx, r, u);
+}
+
+/** PATCH /agendamentos/:id/propostas/atual — o cidadão responde à proposta de nova data. */
+export function responderProposta(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+  const decisao = texto(r.body.decisao).toUpperCase();
+  exigir(["ACEITA", "RECUSADA"].includes(decisao), "Informe a decisão: ACEITA ou RECUSADA.");
+  return responderSugestao(ctx, r, u, decisao === "ACEITA");
+}
+
+async function cancelar(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
   const linhas = await ctx.db.query("agendamentos.cancelarAgendamentoResultado", id(r.params.id), u.id);
   const ag = primeiro(linhas, "Agendamento não encontrado ou não pode ser cancelado");
   return { mensagem: "Agendamento cancelado com sucesso", agendamento: ag };
 }
 
-export async function excluir(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+export async function excluir(ctx: Contexto, r: Entrada, u: Usuario): Promise<null> {
   primeiro(
     await ctx.db.query("agendamentos.excluirAgendamentoResultado", id(r.params.id), u.id),
     "Agendamento não encontrado ou permissão negada.",
   );
-  return { mensagem: "Agendamento excluído com sucesso." };
+  return null;
 }
 
 /**
- * PATCH /agendamentos/:id/status — PENDENTE→APROVADO→CONCLUIDO (gestor do ponto ou admin).
+PENDENTE→APROVADO→CONCLUIDO (gestor do ponto ou admin).
  * Concluir exige peso_kg e grava o impacto; o admin pode reverter (reverter: true),
  * e reverter uma conclusão estorna o impacto.
  */
-export async function atualizarStatus(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+async function atualizarStatus(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
   exigir(idPositivo(r.params.id), "ID de agendamento inválido.");
   const agId = id(r.params.id);
   const novo = texto(r.body.status);
@@ -217,7 +237,7 @@ function justificativa(valor: unknown, rotulo: string): string {
 }
 
 /** Gestor/admin recusa a doação com justificativa (status vira CANCELADO). */
-export async function recusar(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
+async function recusar(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
   const motivo = justificativa(ou(r.body.justificativa, r.body.motivo), "a justificativa");
   return ctx.db.transacao(async () => {
     const ag = await agendamentoDoGestor(ctx, r, u);
@@ -269,7 +289,7 @@ export async function sugerir(ctx: Contexto, r: Entrada, u: Usuario): Promise<Re
 }
 
 /** Cidadão aceita (data muda) ou recusa (data original mantida) a sugestão pendente. */
-export async function responderSugestao(ctx: Contexto, r: Entrada, u: Usuario, aceitar: boolean): Promise<Registro> {
+async function responderSugestao(ctx: Contexto, r: Entrada, u: Usuario, aceitar: boolean): Promise<Registro> {
   exigir(idPositivo(r.params.id), "ID de agendamento inválido.");
   const agId = id(r.params.id);
   return ctx.db.transacao(async () => {

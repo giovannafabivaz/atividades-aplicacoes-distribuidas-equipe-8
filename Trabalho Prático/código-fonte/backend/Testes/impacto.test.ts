@@ -17,7 +17,7 @@ describe("impacto ecológico", () => {
   test("meu impacto usa a regra única de pontos (15/kg)", async () => {
     const { app, db } = criarAmbiente();
     db.quando("impacto.consultarMeuImpactoResultado", CIDADAO, 15).retorna([{ coletas: 1, total_kg: "12.000", pontos: 180 }]);
-    const r = await request(app).get("/api/impacto/meu").set("Authorization", bearer(CIDADAO));
+    const r = await request(app).get("/api/usuarios/me/impacto").set("Authorization", bearer(CIDADAO));
     expect(r.status).toBe(200);
     expect(r.body.impacto.coletas).toBe(1);
     expect(r.body.impacto.pontos).toBe(180);

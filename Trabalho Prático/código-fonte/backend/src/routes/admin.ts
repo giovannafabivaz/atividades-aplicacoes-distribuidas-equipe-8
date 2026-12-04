@@ -19,20 +19,23 @@ export const rotasAdmin: Rota[] = [
     executar: (ctx, r, u) => adm.editarUsuario(ctx, r, u),
   },
   {
-    metodo: "delete", caminho: "/api/admin/usuarios/:id", perfis: ADMIN, erro: "Não foi possível excluir o usuário.",
+    metodo: "delete", status: 204, caminho: "/api/admin/usuarios/:id", perfis: ADMIN, erro: "Não foi possível excluir o usuário.",
     idInvalido: "ID do usuário inválido.", conflitos: { "23503": "Não é possível excluir este usuário porque ele possui registros vinculados." },
     executar: (ctx, r, u) => adm.excluirUsuario(ctx, r, u),
   },
   { metodo: "post", caminho: "/api/admin/pontos", perfis: ADMIN, status: 201, erro: "Erro ao cadastrar ponto de coleta.", executar: (ctx, r, u) => salvarPonto(ctx, r, u, "admin", false) },
   { metodo: "patch", caminho: "/api/admin/pontos/:id", perfis: ADMIN, erro: "Erro ao atualizar ponto de coleta.", executar: (ctx, r, u) => salvarPonto(ctx, r, u, "admin", true) },
   {
-    metodo: "delete", caminho: "/api/admin/pontos/:id", perfis: ADMIN, erro: "Erro ao excluir ponto de coleta.",
+    metodo: "delete", status: 204, caminho: "/api/admin/pontos/:id", perfis: ADMIN, erro: "Erro ao excluir ponto de coleta.",
     idInvalido: "ID do ponto de coleta inválido.", conflitos: { "23503": "Este ponto possui registros vinculados e não pode ser excluído." },
     executar: (ctx, r, u) => adm.excluirPonto(ctx, r, u),
   },
-  { metodo: "patch", caminho: "/api/admin/usuarios/:id/homologacao", perfis: ADMIN, erro: "Erro ao homologar usuário", idInvalido: "Dados inválidos", executar: (ctx, r, u) => adm.homologar(ctx, r, u, "homologarUsuario") },
+  // status HOMOLOGADO/REJEITADO decide um pendente; status PENDENTE desfaz uma rejeição.
+  {
+    metodo: "patch", caminho: "/api/admin/usuarios/:id/homologacao", perfis: ADMIN, erro: "Erro ao atualizar a homologação do usuário", idInvalido: "ID do usuário inválido.",
+    executar: (ctx, r, u) => adm.homologar(ctx, r, u, r.body.status === "PENDENTE" ? "reverterRejeicaoUsuario" : "homologarUsuario"),
+  },
   { metodo: "patch", caminho: "/api/admin/pontos/:id/homologacao", perfis: ADMIN, erro: "Erro ao homologar ponto", idInvalido: "Dados inválidos", executar: (ctx, r, u) => adm.homologar(ctx, r, u, "homologarPonto") },
-  { metodo: "patch", caminho: "/api/admin/usuarios/:id/reverter-rejeicao", perfis: ADMIN, erro: "Erro ao reverter rejeição do usuário.", idInvalido: "ID do usuário inválido.", executar: (ctx, r, u) => adm.homologar(ctx, r, u, "reverterRejeicaoUsuario") },
 
   { metodo: "get", caminho: "/api/admin/tipos-entidade", perfis: ADMIN, erro: "Erro ao buscar tipos de entidade.", executar: (ctx) => consulta.listarTiposEntidade(ctx) },
   {
@@ -46,7 +49,7 @@ export const rotasAdmin: Rota[] = [
     executar: (ctx, r, u) => adm.alterarCatalogo(ctx, r, u, "editar", "TipoEntidade"),
   },
   {
-    metodo: "delete", caminho: "/api/admin/tipos-entidade/:id", perfis: ADMIN, erro: "Erro ao excluir tipo de entidade.",
+    metodo: "delete", status: 204, caminho: "/api/admin/tipos-entidade/:id", perfis: ADMIN, erro: "Erro ao excluir tipo de entidade.",
     idInvalido: "ID do tipo de entidade inválido.", conflitos: { "23503": "Este tipo de entidade possui vínculos e não pode ser excluído." },
     executar: (ctx, r, u) => adm.alterarCatalogo(ctx, r, u, "excluir", "TipoEntidade"),
   },
@@ -62,7 +65,7 @@ export const rotasAdmin: Rota[] = [
     executar: (ctx, r, u) => adm.alterarCatalogo(ctx, r, u, "editar", "Material"),
   },
   {
-    metodo: "delete", caminho: "/api/admin/materiais/:id", perfis: ADMIN, erro: "Erro ao excluir material.",
+    metodo: "delete", status: 204, caminho: "/api/admin/materiais/:id", perfis: ADMIN, erro: "Erro ao excluir material.",
     idInvalido: "ID do material inválido.", conflitos: { "23503": "Este material possui vínculos e não pode ser excluído." },
     executar: (ctx, r, u) => adm.alterarCatalogo(ctx, r, u, "excluir", "Material"),
   },

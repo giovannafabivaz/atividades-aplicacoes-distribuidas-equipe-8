@@ -14,8 +14,9 @@ describe("API EcoLog", () => {
   test.each([
     "/api/usuarios/me",
     "/api/admin/pendentes",
-    "/api/agendamentos/meus",
-    "/api/feedback/meus",
+    "/api/agendamentos",
+    "/api/denuncias",
+    "/api/usuarios/me/impacto",
     "/api/dashboard/geral",
   ])("GET %s deve exigir autenticação", async (caminho) => {
     const resposta = await request(app).get(caminho);

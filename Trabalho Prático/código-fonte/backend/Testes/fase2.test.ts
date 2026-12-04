@@ -44,7 +44,7 @@ describe("agendamentos (cidadão)", () => {
 
   test("D8: cancelar e apagar só do próprio cidadão", async () => {
     const { app, db } = criarAmbiente();
-    expect((await request(app).patch("/api/agendamentos/77/cancelar").set("Authorization", bearer(CIDADAO))).status).toBe(404);
+    expect((await request(app).patch("/api/agendamentos/77/status").set("Authorization", bearer(CIDADAO)).send({ status: "CANCELADO" })).status).toBe(404);
     expect((await request(app).delete("/api/agendamentos/77").set("Authorization", bearer(CIDADAO))).status).toBe(404);
     expect(db.chamou("agendamentos.cancelarAgendamentoResultado", 77, CIDADAO)).toBe(true);
     expect(db.chamou("agendamentos.excluirAgendamentoResultado", 77, CIDADAO)).toBe(true);
@@ -117,12 +117,12 @@ describe("paginação administrativa", () => {
     const { app, db } = criarAmbiente();
     db.quando("agendamentos.admin.total", "PENDENTE", null, "").retorna([{ total: 5 }]);
     db.quando("agendamentos.admin.totais").retorna([{ total: 18 }]);
-    const r = await request(app).get("/api/agendamentos/meus?pagina=1&limite=2&status=PENDENTE").set("Authorization", bearer(ADMIN));
+    const r = await request(app).get("/api/agendamentos?pagina=1&limite=2&status=PENDENTE").set("Authorization", bearer(ADMIN));
     expect(r.status).toBe(200);
     expect(r.body.total_paginas).toBe(3);
     expect(r.body.totais.total).toBe(18);
     expect(db.chamou("agendamentos.admin.pagina", "PENDENTE", null, "", 2, 0)).toBe(true);
-    const gestor = await request(app).get("/api/agendamentos/meus?pagina=1").set("Authorization", bearer(GESTOR));
+    const gestor = await request(app).get("/api/agendamentos?pagina=1").set("Authorization", bearer(GESTOR));
     expect(gestor.status).toBe(200);
     expect(db.chamou("agendamentos.listar.GESTOR", GESTOR)).toBe(true);
   });

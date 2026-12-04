@@ -5,9 +5,9 @@
 import { ApiError, type Entrada, type Registro, type Usuario } from "../http/tipos";
 import { registrarAuditoria } from "./auditoria";
 import type { Contexto } from "./contexto";
-import { aparar, envelope, exigir, id, idPositivo, numero, primeiro, selecionar, texto } from "./valores";
+import { aparar, exigir, id, idPositivo, numero, primeiro, selecionar, texto } from "./valores";
 
-type Modo = "publico" | "gestor" | "admin";
+type Modo = "gestor" | "admin";
 
 interface DadosPonto {
   nome: string;
@@ -47,7 +47,6 @@ function lerDados(r: Entrada, editar: boolean, mensagem: string): DadosPonto {
 }
 
 function mensagemInvalido(modo: Modo, editar: boolean): string {
-  if (modo === "publico") return "Dados do ponto de coleta inválidos";
   if (modo === "admin")
     return editar
       ? "Preencha corretamente os dados do ponto de coleta."
@@ -55,16 +54,6 @@ function mensagemInvalido(modo: Modo, editar: boolean): string {
   return editar
     ? "Preencha corretamente os dados e materiais aceitos."
     : "Preencha todos os campos e selecione ao menos um material aceito.";
-}
-
-/** POST /pontos (rota antiga do gestor, sem materiais). */
-export async function cadastrarPontoPublico(ctx: Contexto, r: Entrada, u: Usuario): Promise<Registro> {
-  const d = lerDados(r, false, mensagemInvalido("publico", false));
-  return envelope(
-    "Ponto cadastrado e aguardando homologação",
-    "ponto",
-    await ctx.db.query("pontos.cadastrarPontoResultado", u.id, d.nome, d.tipo, d.endereco, d.longitude, d.latitude, d.capacidade),
-  );
 }
 
 /** Chaves do catálogo SQL usadas em cada combinação de perfil e operação. */

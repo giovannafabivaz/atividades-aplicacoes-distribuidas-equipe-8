@@ -5,9 +5,8 @@ import { rotasAgendamentos } from "./agendamentos";
 import { rotasAuth } from "./auth";
 import { rotasConteudos } from "./conteudos";
 import { rotasDashboard } from "./dashboard";
-import { rotasFeedback } from "./feedback";
+import { rotasDenuncias } from "./denuncias";
 import { rotasGestor } from "./gestor";
-import { rotasImpacto } from "./impacto";
 import { rotasPontos } from "./pontos";
 import { rotasUsuarios } from "./usuarios";
 
@@ -18,8 +17,7 @@ export const rotas: Rota[] = [
   ...rotasAgendamentos,
   ...rotasConteudos,
   ...rotasDashboard,
-  ...rotasFeedback,
-  ...rotasImpacto,
+  ...rotasDenuncias,
   ...rotasGestor,
   ...rotasAdmin,
 ];

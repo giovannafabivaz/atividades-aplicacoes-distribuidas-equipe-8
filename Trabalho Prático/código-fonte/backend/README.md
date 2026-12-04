@@ -25,6 +25,9 @@ cp .env.example .env   # preencha banco e JWT_SECRET; o .env não é versionado
 npm run dev            # http://localhost:3000/api
 ```
 
+Para criar o banco no Supabase e obter os dados de conexão (use o *Session pooler*), veja
+[`../db/CRIAR-BANCO-SUPABASE.md`](../db/CRIAR-BANCO-SUPABASE.md).
+
 Variáveis: `DATABASE_URL` **ou** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`;
 `JWT_SECRET` (obrigatória); `PORT` (padrão `3000`); `DB_SSL=false` só para PostgreSQL local;
 `IMPACTO_AUTOMATICO_ENABLED` (padrão `true` na API Node: concluir uma doação exige o peso e

@@ -50,7 +50,7 @@ No aplicativo, a tela **Sobre** (acessível pela tela de boas-vindas e pelo Perf
 
 ### Pré-requisitos
 - **Node.js 18+** e **npm**
-- Acesso a um banco **PostgreSQL** (o projeto usa o Supabase da equipe)
+- Um banco **PostgreSQL** com PostGIS no Supabase. Para criar um banco próprio, siga [`código-fonte/db/CRIAR-BANCO-SUPABASE.md`](co%CC%81digo-fonte/db/CRIAR-BANCO-SUPABASE.md)
 - Aplicativo **Expo Go** no celular (opcional, para testar em Android ou iOS)
 
 ### 1. Back-end (API Node.js + TypeScript)

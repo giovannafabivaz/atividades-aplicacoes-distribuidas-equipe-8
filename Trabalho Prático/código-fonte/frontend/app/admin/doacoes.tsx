@@ -150,7 +150,7 @@ export default function AdminDoacoes() {
 
     try {
       const resposta = await api.get<Agendamento[]>(
-        '/agendamentos/meus'
+        '/agendamentos'
       );
 
       if (!Array.isArray(resposta.data)) {

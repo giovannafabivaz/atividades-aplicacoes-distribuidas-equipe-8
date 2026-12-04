@@ -304,7 +304,8 @@ export default function AdminUsuarios() {
 
     try {
       const resposta = await api.patch<RespostaUsuario>(
-        '/admin/usuarios/' + encodeURIComponent(id) + '/reverter-rejeicao'
+        '/admin/usuarios/' + encodeURIComponent(id) + '/homologacao',
+        { status: 'PENDENTE' }
       );
 
       setUsuarios((anteriores) =>

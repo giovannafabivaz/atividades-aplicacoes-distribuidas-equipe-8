@@ -27,7 +27,7 @@ export default function PerfilScreen() {
   const router = useRouter();
   const { usuario, logout, setUsuario } = useAuth() as any;
 
-  // Indicadores do servidor (GET /api/impacto/meu): mesma fonte da tela Início (D9).
+  // Indicadores do servidor (GET /api/usuarios/me/impacto): mesma fonte da tela Início (D9).
   const { impacto, erro: erroImpacto } = useImpactoCidadao();
 
   // Estados de controle dos modais de configurações

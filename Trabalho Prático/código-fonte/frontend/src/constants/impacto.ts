@@ -31,7 +31,7 @@ export function calcularPrevia(pesoKg: number, fatores?: FatoresMaterial | null)
   };
 }
 
-/** Indicadores do cidadão, no formato devolvido por GET /api/impacto/meu. */
+/** Indicadores do cidadão, no formato devolvido por GET /api/usuarios/me/impacto. */
 export type ImpactoCidadao = {
   coletas: number;
   totalKg: number;
@@ -50,7 +50,7 @@ export const IMPACTO_VAZIO: ImpactoCidadao = {
   energiaKwh: 0,
 };
 
-/** Converte a resposta de /impacto/meu ({ impacto: {...} }) para números. */
+/** Converte a resposta de /usuarios/me/impacto ({ impacto: {...} }) para números. */
 export function normalizarImpacto(resposta: any): ImpactoCidadao {
   const d = resposta?.impacto ?? resposta ?? {};
   const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);

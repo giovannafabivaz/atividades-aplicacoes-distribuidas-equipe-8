@@ -167,7 +167,7 @@ export const pontosAPI = {
 // Agendamentos
 export const agendamentosAPI = {
   listarMeus: async () => {
-    const response = await api.get('/agendamentos/meus');
+    const response = await api.get('/agendamentos');
     return response.data;
   },
 
@@ -196,9 +196,9 @@ export const agendamentosAPI = {
   },
 
   cancelar: async (id: number | string) => {
-    const response = await api.patch(
-      '/agendamentos/' + id + '/cancelar'
-    );
+    const response = await api.patch('/agendamentos/' + id + '/status', {
+      status: 'CANCELADO',
+    });
     return response.data;
   },
 
@@ -213,17 +213,17 @@ export const agendamentosAPI = {
 // Impacto ambiental
 export const impactoAPI = {
   obterMeu: async () => {
-    const response = await api.get('/impacto/meu');
+    const response = await api.get('/usuarios/me/impacto');
     return response.data;
   },
 
   obterHistorico: async () => {
-    const response = await api.get('/impacto/historico');
+    const response = await api.get('/usuarios/me/impacto/historico');
     return response.data;
   },
 
   obterImpactoUsuario: async () => {
-    const response = await api.get('/impacto/meu');
+    const response = await api.get('/usuarios/me/impacto');
     return response.data;
   },
 
@@ -250,14 +250,14 @@ export const conteudosAPI = {
   },
 };
 
-// Feedback
+// Denúncias/feedback sobre pontos de coleta
 export const feedbackAPI = {
   enviarFeedback: async (dados: {
     ponto_id: number;
     motivo: string;
   }) => {
     const response = await api.post(
-      '/feedback',
+      '/denuncias',
       dados
     );
     return response.data;

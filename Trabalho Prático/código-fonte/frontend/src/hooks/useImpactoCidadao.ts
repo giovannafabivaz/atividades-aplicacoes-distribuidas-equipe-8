@@ -5,7 +5,7 @@ import { mensagemDaApi } from '../services/erros';
 import { IMPACTO_VAZIO, ImpactoCidadao, normalizarImpacto } from '../constants/impacto';
 
 /**
- * Fonte única dos indicadores do cidadão (D9): GET /api/impacto/meu.
+ * Fonte única dos indicadores do cidadão (D9): GET /api/usuarios/me/impacto.
  * Início e Perfil usam este hook; não há valores locais de reserva.
  */
 export function useImpactoCidadao() {
@@ -17,7 +17,7 @@ export function useImpactoCidadao() {
     setCarregando(true);
     setErro('');
     try {
-      const resposta = await api.get('/impacto/meu');
+      const resposta = await api.get('/usuarios/me/impacto');
       setImpacto(normalizarImpacto(resposta.data));
     } catch (e) {
       setErro(mensagemDaApi(e, 'Não foi possível carregar seus indicadores.'));

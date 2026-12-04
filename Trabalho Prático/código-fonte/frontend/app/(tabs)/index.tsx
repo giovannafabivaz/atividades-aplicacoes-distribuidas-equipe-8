@@ -165,7 +165,7 @@ export default function HomeScreen() {
 
   const carregarDadosDoBanco = useCallback(async () => {
     try {
-      const resAgendamentos = await api.get('/agendamentos/meus');
+      const resAgendamentos = await api.get('/agendamentos');
       setAtividadesRecentes(Array.isArray(resAgendamentos.data) ? resAgendamentos.data.slice(0, 3) : []);
     } catch {
       setAtividadesRecentes([]);
@@ -196,7 +196,7 @@ export default function HomeScreen() {
     ? usuario.nome_completo.split(' ')[0]
     : 'Cidadão';
 
-  // Indicadores do servidor (GET /api/impacto/meu), sem valores locais de reserva.
+  // Indicadores do servidor (GET /api/usuarios/me/impacto), sem valores locais de reserva.
   const fmt = formatarIndicador;
   const co2Total = fmt(impacto.co2Kg);
   const aguaTotal = fmt(impacto.aguaL);

@@ -217,7 +217,7 @@ export default function GestorHome() {
     try {
       // Somente dados do servidor, já filtrados pelos pontos do gestor (G3). O cache local
       // @ecolog_agendamentos era compartilhado entre usuários do navegador e não é mais lido.
-      const resposta = await api.get<Agendamento[]>('/agendamentos/meus');
+      const resposta = await api.get<Agendamento[]>('/agendamentos');
       if (!Array.isArray(resposta.data)) {
         throw new Error('A API retornou uma lista de doações inválida.');
       }
@@ -302,7 +302,7 @@ export default function GestorHome() {
       const id = String(agendamentoAlvo.id);
 
       const resposta = await api.post(
-        `/agendamentos/${encodeURIComponent(id)}/sugerir-reagendamento`,
+        `/agendamentos/${encodeURIComponent(id)}/propostas`,
         {
           data_hora_sugerida: dataIsoFinal,
           motivo: justificativaAlteracao.trim(),
@@ -334,8 +334,9 @@ export default function GestorHome() {
       setMensagemAgendamentos('');
       const id = String(agendamentoAlvo.id);
 
-      // Rota própria do gestor do ponto; a justificativa é gravada pelo servidor (AG10/G2).
-      const resposta = await api.patch(`/agendamentos/${encodeURIComponent(id)}/recusar`, {
+      // Recusa = status CANCELADO enviado pelo gestor; a justificativa é gravada pelo servidor (AG10/G2).
+      const resposta = await api.patch(`/agendamentos/${encodeURIComponent(id)}/status`, {
+        status: 'CANCELADO',
         justificativa: motivoTexto,
       });
 

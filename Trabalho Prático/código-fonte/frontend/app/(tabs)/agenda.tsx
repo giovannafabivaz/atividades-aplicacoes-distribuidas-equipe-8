@@ -126,7 +126,8 @@ export default function AgendaScreen() {
     try {
       setProcessandoAcaoId(item.id);
       const resposta = await api.patch(
-        `/agendamentos/${encodeURIComponent(String(item.id))}/sugestao/aceitar`
+        `/agendamentos/${encodeURIComponent(String(item.id))}/propostas/atual`,
+        { decisao: 'ACEITA' }
       );
       // Só depois da resposta 2xx recarrega a lista com os dados do servidor.
       await carregarAgendamentos();
@@ -145,7 +146,8 @@ export default function AgendaScreen() {
       try {
         setProcessandoAcaoId(item.id);
         const resposta = await api.patch(
-          `/agendamentos/${encodeURIComponent(String(item.id))}/sugestao/recusar`
+          `/agendamentos/${encodeURIComponent(String(item.id))}/propostas/atual`,
+          { decisao: 'RECUSADA' }
         );
         await carregarAgendamentos();
         avisar('Sugestão recusada', resposta.data?.mensagem || 'A data original foi mantida.');

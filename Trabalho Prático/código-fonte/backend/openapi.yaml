@@ -3,7 +3,7 @@ info:
   title: API EcoLog
   version: 2.0.0
   description: |
-    API REST do EcoLog (Node.js + Express + TypeScript, PostgreSQL no Supabase).
+    API REST do EcoLog (Node.js + Express + TypeScript, PostgreSQL com PostGIS).
 
     - Autenticação sem estado: `Authorization: Bearer <JWT>` obtido em `POST /auth/login`.
     - Todas as respostas com corpo são JSON. Erros usam sempre `{ "erro": "mensagem" }`.

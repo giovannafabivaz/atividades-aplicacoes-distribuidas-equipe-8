@@ -1,5 +1,5 @@
 /**
- * Acesso ao PostgreSQL (Supabase). Todo SQL fica em catalogo.json, referenciado por chave, com parâmetros posicionais $1, $2...
+ * Acesso ao PostgreSQL. Todo SQL fica em catalogo.json, referenciado por chave, com parâmetros posicionais $1, $2...
  * As transações usam AsyncLocalStorage: dentro de transacao(), toda consulta usa a mesma conexão.
  */
 import { AsyncLocalStorage } from "node:async_hooks";

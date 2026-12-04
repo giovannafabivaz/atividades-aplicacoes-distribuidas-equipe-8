@@ -25,17 +25,17 @@ export function segredoJwt(): string | undefined {
 
 /**
  * Conexão com o PostgreSQL: DATABASE_URL, se existir; senão DB_HOST, DB_PORT, DB_NAME,
- * DB_USER e DB_PASSWORD. SSL exigido (Supabase), sem validar a cadeia do certificado,
- * equivalente ao sslmode=require do JDBC.
+ * DB_USER e DB_PASSWORD. Sem SSL por padrão (PostgreSQL local); DB_SSL=true liga o SSL
+ * sem validar a cadeia do certificado, para bancos remotos que o exigem.
  */
 export function configuracaoBanco(): PoolConfig {
-  const ssl = process.env.DB_SSL === "false" ? false : { rejectUnauthorized: false };
+  const ssl = process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false;
   if (process.env.DATABASE_URL) return { connectionString: process.env.DATABASE_URL, ssl };
   return {
-    host: process.env.DB_HOST ?? "localhost",
+    host: process.env.DB_HOST || "localhost",
     port: Number(process.env.DB_PORT ?? 5432),
-    database: process.env.DB_NAME ?? "postgres",
-    user: process.env.DB_USER ?? "postgres",
+    database: process.env.DB_NAME || "ecolog",
+    user: process.env.DB_USER || "postgres",
     password: process.env.DB_PASSWORD,
     ssl,
     max: Number(process.env.DB_POOL_MAX ?? 10),

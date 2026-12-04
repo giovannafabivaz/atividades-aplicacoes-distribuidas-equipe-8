@@ -1,4 +1,4 @@
-/** AG9, AG10/G2 e G3: recusa, sugestão de nova data e isolamento por gestor (porte de AgendamentosGestorTest.java). */
+/** AG9, AG10/G2 e G3: recusa, sugestão de nova data e isolamento por gestor. */
 import request from "supertest";
 import { bearer, CIDADAO, criarAmbiente, diasAFrente, GESTOR, GESTOR_PENDENTE } from "./apoio/app";
 import type { BancoSimulado } from "./apoio/bancoSimulado";

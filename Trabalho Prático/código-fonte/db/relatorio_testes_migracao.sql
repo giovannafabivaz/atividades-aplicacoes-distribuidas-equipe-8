@@ -1,5 +1,5 @@
 -- Correções do relatório de testes (D1 telefone; AG14 energia)
--- O back-end Java usa JDBC sem JPA: este script NÃO roda sozinho no deploy.
+-- A API não aplica scripts de banco: este script NÃO roda sozinho no deploy.
 -- Aplicar manualmente no banco ANTES de publicar a versão do back-end que o utiliza.
 -- Todas as instruções são idempotentes (IF NOT EXISTS) e não apagam dados.
 

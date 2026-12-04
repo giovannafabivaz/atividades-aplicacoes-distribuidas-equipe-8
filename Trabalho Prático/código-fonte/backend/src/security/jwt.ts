@@ -1,6 +1,5 @@
 /**
  * JWT HS256 sem estado: claims id, tipo_perfil, iat e exp (2 horas).
- * Compatível com os tokens emitidos pelo back-end Java (mesmo algoritmo e mesmas claims).
  */
 import jwt from "jsonwebtoken";
 import { segredoJwt } from "../config/ambiente";

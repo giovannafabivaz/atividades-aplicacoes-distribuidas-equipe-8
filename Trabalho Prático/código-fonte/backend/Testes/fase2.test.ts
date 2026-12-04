@@ -1,4 +1,4 @@
-/** AG15, D4, D8, S4, P6 e P7 (porte de Fase2Test.java). */
+/** AG15, D4, D8, S4, P6 e P7. */
 import request from "supertest";
 import { documentoValido } from "../src/services/documentos";
 import { ADMIN, bearer, CIDADAO, criarAmbiente, diasAFrente, GESTOR } from "./apoio/app";

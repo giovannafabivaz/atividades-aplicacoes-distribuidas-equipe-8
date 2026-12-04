@@ -1,7 +1,6 @@
 /**
  * Conversões e validações de entrada usadas por todos os serviços.
- * Reproduzem as regras do back-end Java (Values.java) para manter o mesmo contrato:
- * mesmos valores aceitos, mesmas mensagens e mesmos status.
+ * Centralizam os valores aceitos, as mensagens e os status de erro da API.
  */
 import { ApiError, type Registro } from "../http/tipos";
 

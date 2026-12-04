@@ -1,4 +1,4 @@
-/** AG13/AG14/D9/G7/A4: fonte única dos indicadores de impacto (porte de ImpactoTest.java). */
+/** AG13/AG14/D9/G7/A4: fonte única dos indicadores de impacto. */
 import request from "supertest";
 import { calcularValores } from "../src/services/impacto";
 import { ADMIN, bearer, CIDADAO, criarAmbiente, GESTOR } from "./apoio/app";

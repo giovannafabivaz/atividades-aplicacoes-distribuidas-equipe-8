@@ -12,7 +12,7 @@ export function porta(): number {
   return Number(process.env.PORT ?? 3000);
 }
 
-/** Cálculo automático de impacto ao concluir uma doação (ligado por padrão, como no Java). */
+/** Cálculo automático de impacto ao concluir uma doação (ligado por padrão). */
 export function impactoAutomatico(): boolean {
   return (process.env.IMPACTO_AUTOMATICO_ENABLED ?? "true") === "true";
 }

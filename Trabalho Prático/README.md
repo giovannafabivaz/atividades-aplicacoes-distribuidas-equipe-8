@@ -46,8 +46,6 @@ No aplicativo, a tela **Sobre** (acessível pela tela de boas-vindas e pelo Perf
 | Testes | Jest + Supertest (back-end) |
 | Documentação da API | OpenAPI 3 em [`código-fonte/backend/openapi.yaml`](co%CC%81digo-fonte/backend/openapi.yaml) |
 
-> A versão anterior do back-end, em Java com Spring Boot, foi mantida no repositório (`código-fonte/backend/src/main/java`) apenas como referência e não é mais usada pelo aplicativo.
-
 ## Como executar localmente
 
 ### Pré-requisitos

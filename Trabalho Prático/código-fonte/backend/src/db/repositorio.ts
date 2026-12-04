@@ -1,6 +1,5 @@
 /**
- * Acesso ao PostgreSQL (Supabase). Todo SQL fica em catalogo.json (o mesmo catálogo usado pelo
- * back-end Java), referenciado por chave, com parâmetros posicionais $1, $2...
+ * Acesso ao PostgreSQL (Supabase). Todo SQL fica em catalogo.json, referenciado por chave, com parâmetros posicionais $1, $2...
  * As transações usam AsyncLocalStorage: dentro de transacao(), toda consulta usa a mesma conexão.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -30,13 +29,13 @@ export function sqlDoCatalogo(chave: string): string {
 /**
  * Ajusta a conversão de tipos para o mesmo formato JSON do contrato atual:
  * timestamps em ISO-8601 UTC com milissegundos; DATE como "AAAA-MM-DD".
- * int8 e NUMERIC já chegam como string no driver pg (padrão), como no Java.
+ * int8 e NUMERIC já chegam como string no driver pg (padrão).
  */
 let tiposConfigurados = false;
 function configurarTipos(): void {
   if (tiposConfigurados) return;
   tiposConfigurados = true;
-  const TIMESTAMP = 1114; // sem fuso: interpretado no fuso do servidor, como no Java
+  const TIMESTAMP = 1114; // sem fuso: interpretado no fuso do servidor
   const TIMESTAMPTZ = 1184;
   const DATE = 1082;
   for (const oid of [TIMESTAMP, TIMESTAMPTZ]) {

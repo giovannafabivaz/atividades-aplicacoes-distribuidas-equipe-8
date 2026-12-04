@@ -42,60 +42,40 @@ npm start          # executa dist/src/server.js
 Os testes usam um banco simulado e um JWT falso; a execução real do SQL deve ser validada
 contra o Supabase da equipe. Nenhum script de banco é aplicado automaticamente.
 
-## Back-end Java (legado)
+## Impacto ecológico (RF06)
 
-> Mantido no repositório apenas como referência; o aplicativo usa a API Node.js acima.
+Implementado em `src/services/impacto.ts`. Ao concluir uma doação (`PATCH /api/agendamentos/{id}/status`
+com `status: "CONCLUIDO"`), o gestor informa `peso_kg` (maior que zero, até 100000) e a API grava, na
+mesma transação da mudança de status e da auditoria:
 
-API em **Java 21, Spring Boot e JDBC**, com PostgreSQL/PostGIS no Supabase,
-autenticação JWT e senhas protegidas por bcrypt. A entrega do back-end contém
-código de aplicação e testes em Java, além de configurações, SQL e dados JSON.
+- **Água preservada (L)** = peso × `agua_l_por_kg` da categoria, com 2 casas decimais;
+- **CO₂ evitado (kg)** = peso × `co2_kg_por_kg`, com 3 casas;
+- **Energia economizada (kWh)** = peso × `energia_kwh_por_kg`, quando o fator existir.
 
-### Executar
+Sem fatores válidos para a categoria, a doação é concluída sem gerar impacto (nenhum valor é
+inventado). Se o administrador reverter a conclusão, o impacto é removido. O índice único por
+agendamento (script [`../db/rf06_migracao.sql`](../db/rf06_migracao.sql), aplicado manualmente) evita
+registros duplicados. Com `IMPACTO_AUTOMATICO_ENABLED=false`, o peso não é exigido e nada é calculado;
+não altere essa opção com doações concluídas que talvez precisem ser revertidas.
 
-Instale um **JDK 21 ou superior** e configure `JAVA_HOME`. No PowerShell,
-a partir da raiz do repositório:
+O cidadão consulta os totais em `GET /api/usuarios/me/impacto` e o histórico em
+`GET /api/usuarios/me/impacto/historico`.
 
-```powershell
-cd '.\código-fonte\backend'
-.\mvnw.cmd spring-boot:run
+## Mapa, rota e Street View
+
+`GET /api/pontos/{id}/mapa` devolve o ponto e três links públicos do Google Maps (Maps URLs, sem
+chave de API), gerados em `src/integration/mapasUrls.ts`:
+
+```json
+{
+  "links": {
+    "mapa": "https://www.google.com/maps/search/?api=1&query=-19.9%2C-43.9",
+    "rota": "https://www.google.com/maps/dir/?api=1&destination=-19.9%2C-43.9",
+    "street_view": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-19.9%2C-43.9"
+  },
+  "street_view": { "disponibilidade": "NAO_VERIFICADA" }
+}
 ```
 
-No Linux/macOS: `sh mvnw spring-boot:run`. A primeira execução baixa Maven e
-dependências. O servidor usa `http://loca lhost:3000/`; pare com `Ctrl+C`.
-
-A configuração vem do ambiente ou do `.env` local da pasta backend, lido ao
-iniciar o servidor. Variáveis do ambiente têm prioridade sobre o arquivo.
-São necessárias `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` e
-`JWT_SECRET`. `PORT` é opcional, com padrão `3000`.
-Credenciais não fazem parte da entrega e `.env` permanece ignorado pelo Git.
-
-### Testar e empacotar
-
-Na pasta backend:
-
-```powershell
-.\mvnw.cmd test
-.\mvnw.cmd package
-java -jar target/ecolog-backend-1.0.0.jar
-```
-
-Os **567 testes Java** cobrem rotas e perfis, JWT e bcrypt, contratos JSON,
-parâmetros SQL, auditoria, transações JDBC, mapas e o cálculo RF06 existente.
-Os dados JSON de referência são fictícios; os testes não carregam `.env` nem
-conectam ao Supabase. A execução real do SQL e o consumo pelo aplicativo ainda
-precisam ser validados no ambiente da equipe.
-
-Nenhum script de banco é aplicado automaticamente. A tabela de feedback continua
-`public.denuncia`. O cálculo automático de impacto permanece desligado por padrão no Java,
-até validação da equipe. Os links públicos de mapa, rota e Street View continuam
-disponíveis sem chave; a exibição dentro da tela pertence ao aplicativo.
-
-### Guias do Java
-
-| Documento | Conteúdo |
-|---|---|
-| [Estudos.md](Estudos.md) | Explicação completa das camadas, classes reais, decisões e fluxo de uma requisição. |
-| [ARQUITETURA.md](ARQUITETURA.md) | Estrutura técnica, responsabilidades, testes e os 48 endpoints. |
-| [API-ROTAS-MAPAS.md](API-ROTAS-MAPAS.md) | Contratos de coordenadas e links de mapa, rota e Street View. |
-| [INTEGRACOES-EXTERNAS.md](INTEGRACOES-EXTERNAS.md) | Configuração de conexão, execução e integração dos mapas com o aplicativo. |
-| [INTEGRACAO-RF06.md](INTEGRACAO-RF06.md) | Cálculo de impacto existente e condições de ativação. |
+A API não calcula distância nem trajeto: o Google faz isso ao abrir o link. `NAO_VERIFICADA` indica
+que a existência de imagens de Street View no local não foi consultada.

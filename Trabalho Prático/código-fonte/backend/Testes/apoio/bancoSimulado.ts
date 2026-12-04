@@ -1,7 +1,7 @@
 /**
  * Banco simulado para os testes: responde por chave do catálogo SQL (e, opcionalmente,
  * pelos argumentos exatos), registra as chamadas e executa transações sem PostgreSQL.
- * O stub mais recente prevalece, como no Mockito usado pelos testes Java.
+ * O stub mais recente prevalece.
  */
 import { isDeepStrictEqual } from "node:util";
 import type { Repositorio } from "../../src/db/repositorio";

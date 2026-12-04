@@ -1,4 +1,4 @@
-/** D1/D2: PATCH /api/usuarios/me e cabeçalhos CORS em respostas de erro (porte de UsuariosMeTest.java). */
+/** D1/D2: PATCH /api/usuarios/me e cabeçalhos CORS em respostas de erro. */
 import request from "supertest";
 import { bearer, CIDADAO, criarAmbiente } from "./apoio/app";
 

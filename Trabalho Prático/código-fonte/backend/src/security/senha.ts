@@ -1,4 +1,4 @@
-/** Hash de senha com bcrypt (custo 12). Só os primeiros 72 bytes contam, como no Java. */
+/** Hash de senha com bcrypt (custo 12). Só os primeiros 72 bytes contam (a senha é limitada a 72 caracteres). */
 import bcrypt from "bcryptjs";
 
 const CUSTO = 12;

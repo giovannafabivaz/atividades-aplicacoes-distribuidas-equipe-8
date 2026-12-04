@@ -68,12 +68,33 @@ Os componentes reutilizados são o Express, o Axios, o ORM, o PostgreSQL com a e
 </p>
 
 ## 3.4 Nível 4: Código
-A Figura 5 apresenta o Diagrama de Entidade-Relacionamento do EcoLog. A entidade USUARIO centraliza os três perfis do sistema (cidadão, gestor e administrador), diferenciados pelo campo tipo_perfil. PONTO_COLETA representa as instituições cadastradas, com o atributo geolocalizacao fazendo com que o mapa e as buscas por proximidade possam ser possiveis, sua relação N:M com CATEGORIA_MATERIAL é resolvida pela entidade associativa PONTO_CATEGORIA. AGENDAMENTO registra as solicitações de entrega/recolhimento feitas pelo cidadão e pode gerar um registro em IMPACTO_ECOLOGICO, com o histórico de água preservada e CO₂ evitado com os dados pegos da API. DENUNCIA conecta o usuário denunciante, o ponto denunciado e o administrador responsável pela análise, garantindo a moderação da base. CONTEUDO_EDUCATIVO armazena os guias educativos vinculados a cada categoria de material.
+A Figura 5 apresenta o Diagrama de Entidade-Relacionamento do EcoLog. A entidade USUARIO centraliza os três perfis do sistema (cidadão, gestor e administrador), diferenciados pelo campo tipo_perfil. PONTO_COLETA representa as instituições cadastradas, com o atributo geolocalizacao fazendo com que o mapa e as buscas por proximidade possam ser possiveis, sua relação N:M com CATEGORIA_MATERIAL é resolvida pela entidade associativa PONTO_CATEGORIA. AGENDAMENTO registra as solicitações de entrega/recolhimento feitas pelo cidadão e pode gerar um registro em IMPACTO_ECOLOGICO, com o histórico de água preservada e CO₂ evitado, calculados pelo back-end a partir do peso registrado e dos fatores da categoria de material. DENUNCIA conecta o usuário denunciante, o ponto denunciado e o administrador responsável pela análise, garantindo a moderação da base. CONTEUDO_EDUCATIVO armazena os guias educativos vinculados a cada categoria de material.
 
 <p align="center">
 <img width="900" height="593" alt="image" src="./imagem/diagrama_ER.png" /><br>
 Figura 5 - Entidade/Relacionamentos (elaborado pela equipe)
 </p>
+
+## 3.5 Arquitetura implementada
+
+Os diagramas das seções 3.1 a 3.3 registram a arquitetura planejada. A implementação final manteve a organização em camadas, a API REST com JSON e a autenticação sem estado com JWT, com as diferenças descritas a seguir.
+
+**Back-end.** A API foi implementada em Node.js com Express e TypeScript em modo `strict`, organizada nas seguintes camadas:
+
+| Camada | Pasta | Responsabilidade |
+|---|---|---|
+| Rotas | `src/routes/` | Tabela declarativa por recurso: método HTTP, caminho, perfis autorizados e status de sucesso. Substitui os *Controllers* previstos. |
+| Adaptador HTTP | `src/http/` | Converte cada rota em um *handler* Express: valida o JWT, o perfil e a homologação, lê o corpo JSON e traduz erros do banco (duplicidade e vínculo) em 409. Cumpre o papel do *Auth Middleware*. |
+| Serviços | `src/services/` | Regras de negócio de agendamentos, pontos de coleta, administração, conteúdos educativos, auditoria e impacto ecológico. |
+| Repositório | `src/db/` | Acesso ao PostgreSQL com o driver `pg` e um catálogo de consultas SQL (`catalogo.json`), com transações. Não foi usado ORM. |
+| Segurança e integrações | `src/security/`, `src/integration/` | Emissão e validação do JWT, hash de senhas com bcrypt e geração dos links do Google Maps. |
+
+**Diferenças em relação aos diagramas:**
+
+* **Impacto ecológico:** não há API externa. O cálculo é feito pelo próprio back-end (`src/services/impacto.ts`), multiplicando o peso registrado na conclusão da doação pelos fatores de água, CO₂ e energia de cada categoria de material, armazenados no banco.
+* **Mapas:** o back-end não consome a API do Google Maps nem a do Mapbox. Ele gera links públicos do Google Maps (mapa, rota e Street View), que não exigem chave de API. A rota é calculada pelo Google ao abrir o link.
+* **Acesso a dados:** em vez de ORM, as consultas SQL ficam centralizadas no catálogo e são executadas com parâmetros posicionais, o que evita injeção de SQL.
+* **Recursos REST:** usuários, pontos de coleta, agendamentos (com o sub-recurso de propostas de nova data), conteúdos educativos, denúncias, tipos de entidade e categorias de material. O contrato completo está em `código-fonte/backend/openapi.yaml`.
 
 <!--Aqui vocês devem apresentar cada componente para mostrar como ele é implementado como código; serve também para explicar a arquitetura. Pode-se utilizar um diagrama de classe UML, um diagrama de Entidade/Relacionamentos (figura 5), tabelas do banco de dados, estrutura de um JSON, estrutura de classes de código, etc. 
 

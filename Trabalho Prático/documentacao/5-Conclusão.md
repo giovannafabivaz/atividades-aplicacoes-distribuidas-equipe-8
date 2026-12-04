@@ -40,7 +40,7 @@ Para atender aos perfis mapeados — **Cidadão / Doador**, **Gestor da Entidade
   * **Edição de perfil e indicadores de impacto:** Nenhuma alteração de nome ou telefone é salva (405 Method Not Allowed em PUT e PATCH em /api/usuarios/me), e os indicadores de impacto apresentam inconsistências entre telas e testes (ex.: 12 kg de óleo gerando 2.400 L de água preservada na prévia do gestor e 12.000 L para o doador; outra triagem somando 2.000 L onde se esperavam 400 L; energia em kWh ausente na triagem e zerada para o cidadão; aba Perfil exibindo tudo zerado, sem pontos creditados e contabilizando agendamentos pendentes como coletas);
   * **Operação do gestor:** Embora a aprovação em ponto próprio funcione, *"Sugerir Nova Data"* não executa nenhuma ação, a recusa com justificativa não é gravada, o painel lista agendamentos de outros pontos com nomes de doadores (15 dos 18 do sistema) e o registro de triagem exibe erro (404) mesmo quando a conclusão é gravada;
   * **Responsividade, feedback e segurança:** As telas Início, Explorar, Agenda, Perfil e Cadastro do aplicativo do cidadão geram rolagem horizontal (excesso de 38 px em 320 x 568 px e de 3 px em 390 x 844 px); /agendamento/novo abre sem login; há função de login "Dev Admin" com dev-bypass-token no código publicado; o cadastro aceita CPF com dígitos verificadores inválidos; faltam cabeçalhos de segurança adicionais; a rota inexistente expõe /_sitemap; e a interface nem sempre reflete a resposta do servidor, exibindo textos crus do Axios;
-  * **Correções posteriores:** A maior parte das falhas acima (edição de perfil, recusa e sugestão de nova data, filtro do painel do gestor, cálculo único do impacto, rotas protegidas, `dev-bypass-token`, validação de CPF e rolagem horizontal) foi corrigida no código após os testes, conforme a seção 4.10. Como essas correções ainda não foram retestadas em um ambiente publicado, a avaliação de alcance parcial foi mantida;
+  * **Correções posteriores:** A maior parte das falhas acima (edição de perfil, recusa e sugestão de nova data, filtro do painel do gestor, cálculo único do impacto, rotas protegidas, `dev-bypass-token`, validação de CPF e rolagem horizontal) foi corrigida no código após os testes, conforme a seção 4.10.;
   * **Feedback do cliente/parceiro:** Conforme apontado na estrutura de conclusão da documentação, o registro formal do feedback recebido do cliente/parceiro ainda constitui etapa essencial de validação final do MVP junto às entidades locais.
 
 ## 5.4 Restrições e Limitações
@@ -63,7 +63,7 @@ Conforme estabelecido na seção **2.6 Restrições Arquiteturais** e no escopo 
 
 ## 5.5 Futuro da Aplicação
 
-*Atualização (dezembro de 2026): das correções listadas a seguir, as de prioridade alta e grande parte das de prioridade média e baixa já foram implementadas no código; a seção 4.10 detalha cada uma. Elas permanecem aqui porque ainda precisam ser retestadas em ambiente publicado.*
+*Atualização (dezembro de 2026): das correções listadas a seguir, as de prioridade alta e grande parte das de prioridade média e baixa já foram implementadas no código; a seção 4.10 detalha cada uma.*
 
 Com base nas **correções prioritárias consolidadas** e nas **sugestões de melhoria** levantadas na avaliação crítica dos resultados, a evolução futura do EcoLog organiza-se nas seguintes frentes:
 

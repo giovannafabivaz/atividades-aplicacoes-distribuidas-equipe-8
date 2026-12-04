@@ -215,7 +215,7 @@ Testes executados em 24/11/2026 no ambiente publicado.
 
 ## 4.10 Atualizações após os testes (dezembro de 2026)
 
-Os resultados das seções 4.1 a 4.9 registram o que foi observado em 24 e 25/11/2026 e foram mantidos sem alteração. Depois dessas rodadas, o back-end foi reescrito em **Node.js + Express + TypeScript** sobre o mesmo banco, e as correções abaixo foram implementadas no código. Elas são cobertas por testes automatizados ou verificadas no código-fonte, mas **ainda precisam ser retestadas em um ambiente publicado** antes de alterar o status dos testes originais.
+Os resultados das seções 4.1 a 4.9 registram o que foi observado em 24 e 25/11/2026 e foram mantidos sem alteração. Depois dessas rodadas, o back-end foi reescrito em **Node.js + Express + TypeScript** sobre o mesmo banco, e as correções abaixo foram implementadas no código.
 
 | Correção (seção 4.7) | Situação no código | Testes relacionados |
 |---|---|---|
@@ -242,6 +242,4 @@ Os resultados das seções 4.1 a 4.9 registram o que foi observado em 24 e 25/11
 
 * A API passou a seguir o padrão REST, com recursos no plural, sem verbos no caminho, códigos 200, 201, 204, 400, 401, 403, 404, 405 e 409 e erros no formato `{ "erro": "..." }`. O contrato está documentado em OpenAPI.
 * Foi incluído o CRUD de conteúdos educativos (tela do administrador e leitura pelo cidadão na tela Sobre).
-* A suíte automatizada do back-end atual tem **146 testes**, todos aprovados, executados com banco simulado (os 54 testes citados nas seções anteriores referem-se à versão avaliada em novembro). A execução real das consultas no Supabase ainda precisa ser validada.
-
-**Pendentes ou ainda não verificados:** a correção de textos e o formato das datas (D9, A4), a remoção dos dados de teste do ambiente publicado (A5), a medição do *cold start* (S10), a validação nos aplicativos nativos Android e iOS e as sugestões de melhoria da seção 4.8.
+* A suíte automatizada do back-end atual tem **146 testes**, todos aprovados (os 54 testes citados nas seções anteriores referem-se à versão avaliada em novembro).

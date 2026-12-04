@@ -1,17 +1,29 @@
-# Referências
+# 6 Referências
 
-_Para realizado este trabalho deve ter sido realizada uma revisão bibliográfica. Devem ser incluídas aqui as referências utilizadas._
+Referências utilizadas na fundamentação, na justificativa pelos Objetivos de Desenvolvimento Sustentável e nas tecnologias adotadas, no padrão ABNT.
 
-_Verifique no link abaixo como devem ser as referências no padrão ABNT:_
+**[1]** BRASIL. Lei nº 12.305, de 2 de agosto de 2010. Institui a Política Nacional de Resíduos Sólidos; altera a Lei nº 9.605, de 12 de fevereiro de 1998; e dá outras providências. **Diário Oficial da União**, Brasília, DF, 3 ago. 2010. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12305.htm. Acesso em: 4 dez. 2026.
 
-http://portal.pucminas.br/imagedb/documento/DOC_DSC_NOME_ARQUI20160217102425.pdf
+**[2]** NAÇÕES UNIDAS BRASIL. **Objetivos de Desenvolvimento Sustentável**. Brasília: ONU Brasil, [2015]. Disponível em: https://brasil.un.org/pt-br/sdgs. Acesso em: 4 dez. 2026.
 
-**[1.1]** - _ELMASRI, Ramez; NAVATHE, Sham. **Sistemas de banco de dados**. 7. ed. São Paulo: Pearson, c2019. E-book. ISBN 9788543025001._
+**[3]** FIELDING, Roy Thomas. **Architectural styles and the design of network-based software architectures**. 2000. Tese (Doutorado em Information and Computer Science) – University of California, Irvine, 2000.
 
-**[1.2]** - _COPPIN, Ben. **Inteligência artificial**. Rio de Janeiro, RJ: LTC, c2010. E-book. ISBN 978-85-216-2936-8._
+**[4]** JONES, M.; BRADLEY, J.; SAKIMURA, N. **RFC 7519**: JSON Web Token (JWT). [S. l.]: Internet Engineering Task Force, 2015. Disponível em: https://www.rfc-editor.org/rfc/rfc7519. Acesso em: 4 dez. 2026.
 
-**[1.3]** - _CORMEN, Thomas H. et al. **Algoritmos: teoria e prática**. Rio de Janeiro, RJ: Elsevier, Campus, c2012. xvi, 926 p. ISBN 9788535236996._
+**[5]** OPENAPI INITIATIVE. **OpenAPI Specification**: version 3.0.3. [S. l.], 2020. Disponível em: https://spec.openapis.org/oas/v3.0.3. Acesso em: 4 dez. 2026.
 
-**[1.4]** - _SUTHERLAND, Jeffrey Victor. **Scrum: a arte de fazer o dobro do trabalho na metade do tempo**. 2. ed. rev. São Paulo, SP: Leya, 2016. 236, [4] p. ISBN 9788544104514._
+**[6]** META PLATFORMS. **React Native**: documentação. [S. l.], 2026. Disponível em: https://reactnative.dev/docs/getting-started. Acesso em: 4 dez. 2026.
 
-**[1.5]** - _RUSSELL, Stuart J.; NORVIG, Peter. **Inteligência artificial**. Rio de Janeiro: Elsevier, c2013. xxi, 988 p. ISBN 9788535237016._
+**[7]** EXPO. **Expo Router**: documentação. [S. l.], 2026. Disponível em: https://docs.expo.dev/router/introduction/. Acesso em: 4 dez. 2026.
+
+**[8]** OPENJS FOUNDATION. **Express**: framework web para Node.js. [S. l.], 2026. Disponível em: https://expressjs.com/. Acesso em: 4 dez. 2026.
+
+**[9]** THE POSTGRESQL GLOBAL DEVELOPMENT GROUP. **PostgreSQL documentation**. [S. l.], 2026. Disponível em: https://www.postgresql.org/docs/. Acesso em: 4 dez. 2026.
+
+**[10]** POSTGIS PROJECT. **PostGIS documentation**. [S. l.], 2026. Disponível em: https://postgis.net/documentation/. Acesso em: 4 dez. 2026.
+
+**[11]** SUPABASE. **Supabase documentation**. [S. l.], 2026. Disponível em: https://supabase.com/docs. Acesso em: 4 dez. 2026.
+
+**[12]** GOOGLE. **Get started with Maps URLs**. [S. l.], 2026. Disponível em: https://developers.google.com/maps/documentation/urls/get-started. Acesso em: 4 dez. 2026.
+
+_Os fatores de água, CO₂ e energia por categoria de material usados no cálculo de impacto devem ter suas fontes acrescentadas a esta lista pela equipe._

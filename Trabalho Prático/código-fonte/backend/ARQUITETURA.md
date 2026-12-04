@@ -154,7 +154,7 @@ substitui validação do SQL real em ambiente isolado.
 ## Impacto e integrações
 
 `ConsultaService` atende consultas de impacto. `ImpactoCalculoService` mantém o
-cálculo existente do Enzo. Conclusão, histórico e impacto compartilham transação;
+cálculo de impacto existente. Conclusão, histórico e impacto compartilham transação;
 a ativação segue [INTEGRACAO-RF06.md](INTEGRACAO-RF06.md) e fica desligada por padrão.
 O nome de feedback no banco permanece `public.denuncia`.
 

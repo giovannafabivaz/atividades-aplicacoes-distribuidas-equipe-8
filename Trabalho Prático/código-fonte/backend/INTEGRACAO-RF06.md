@@ -1,6 +1,6 @@
 # RF06 — impacto ecológico no back-end Java
 
-O RF06 mantém o cálculo existente do Enzo. A regra está em
+O RF06 mantém o cálculo de impacto existente. A regra está em
 `src/main/java/br/com/ecolog/service/ImpactoCalculoService.java`; a coordenação
 da conclusão e reversão fica em `AgendamentoService`. Não há integração externa
 de cálculo nem fatores criados pela aplicação.
@@ -25,7 +25,7 @@ por agendamento evita duplicação quando o esquema RF06 está corretamente apli
 
 O cálculo automático permanece **desativado por padrão**. A configuração
 `IMPACTO_AUTOMATICO_ENABLED=true` só deve ser fornecida ao servidor após a equipe
-validar o esquema e os fatores com o Enzo.
+validar o esquema e os fatores.
 
 O script [rf06_migracao.sql](../db/rf06_migracao.sql) exige validação e autorização
 antes de qualquer execução no banco compartilhado. O Maven e o Spring Boot não
@@ -33,7 +33,7 @@ aplicam esse script automaticamente. Esta documentação não autoriza alterar d
 
 Antes da ativação, confirmar colunas de peso e fatores, índice único por
 agendamento e ausência de duplicatas. Os fatores precisam de fontes aprovadas
-pela equipe/Enzo. A migração não preenche esses valores.
+pela equipe. A migração não preenche esses valores.
 
 Com o recurso habilitado, concluir exige `peso_kg` positivo, até 100000, cujo
 valor arredondado a três casas continue positivo. Reverter `CONCLUIDO` para
@@ -54,5 +54,5 @@ acessar o Supabase.
 
 A execução real do SQL, a precisão dos fatores e a tela que informa peso ainda
 precisam de validação no ambiente da equipe. Fórmulas, fatores e ativação continuam
-sob responsabilidade do Enzo. Consulte [ARQUITETURA.md](ARQUITETURA.md) para
+sob responsabilidade da equipe. Consulte [ARQUITETURA.md](ARQUITETURA.md) para
 transações e [Estudos.md](Estudos.md) para o fluxo das classes Java.

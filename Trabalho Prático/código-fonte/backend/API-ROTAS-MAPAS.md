@@ -116,7 +116,7 @@ os links; DTO e Mapping preservam os dados públicos da resposta.
 
 A conexão PostgreSQL é necessária, mas suas credenciais ficam no ambiente local
 ou do servidor. **O `.env` está ignorado pelo Git e não faz parte da entrega.**
-O cálculo de impacto da reciclagem do Enzo permanece separado e preservado;
+O cálculo de impacto da reciclagem permanece separado e preservado;
 a integração externa de emissões de transporte foi retirada.
 
 Para iniciar e configurar o banco, veja [o passo a passo](INTEGRACOES-EXTERNAS.md).

@@ -8,7 +8,7 @@
 - O mapa incorporado na tela do aplicativo ainda precisa de implementação no front-end.
 
 A integração externa de emissões de transporte foi removida por decisão da equipe.
-O cálculo de reciclagem do Enzo, seus testes e o banco foram preservados.
+O cálculo de impacto da reciclagem, seus testes e o banco foram preservados.
 Não há necessidade de conta Maplink para os recursos atuais.
 
 ## 1. Configurar a conexão com o banco

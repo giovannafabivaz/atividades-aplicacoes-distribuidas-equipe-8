@@ -4,7 +4,7 @@ Este capítulo apresenta a conclusão do trabalho desenvolvido no âmbito da dis
 
 ## 5.1 Retomada do Objetivo Geral
 
-O **Objetivo Geral** do projeto consiste em desenvolver um ecossistema de software integrado no ambiente mobile, a fim de mapear pontos de acolhimento, coleta e descarte sustentável, orquestrar fluxos de triagem e demandas de doação entre cidadãos e instituições, fornecendo rastreabilidade prática de impacto socioambiental para a comunidade de Nova Lima, em alinhamento direto aos Objetivos de Desenvolvimento Sustentável (ODS) da Agenda 2030 da ONU (ODS 3, 6, 9, 11, 12, 13 e 17).
+O **Objetivo Geral** do projeto consiste em desenvolver um ecossistema de software integrado no ambiente mobile, a fim de mapear pontos de acolhimento, coleta e descarte sustentável, orquestrar fluxos de triagem e demandas de doação entre cidadãos e instituições, fornecendo rastreabilidade prática de impacto socioambiental para a comunidade de Nova Lima, em alinhamento direto aos Objetivos de Desenvolvimento Sustentável (ODS) da Agenda 2030 da ONU (ODS 11, 12 e 13 e, de forma secundária, o ODS 6).
 
 No que tange aos desdobramentos dessa meta, os **objetivos específicos** contemplam:
 
@@ -19,14 +19,15 @@ No que tange aos desdobramentos dessa meta, os **objetivos específicos** contem
 Para atender aos perfis mapeados — **Cidadão / Doador**, **Gestor da Entidade (Cooperativa, Asilo, Igreja, Brechó)** e **Administrador da Plataforma** — e aos requisitos funcionais (RF01 a RF07) e não funcionais (RNF01 a RNF03), foram desenvolvidos e avaliados os seguintes componentes e artefatos:
 
 * **Modelagem e Arquitetura da Solução:** Elaboração dos diagramas arquiteturais em camadas (Visão Geral da Solução, Diagrama de Contexto, Diagrama de Contêiner, Diagrama de Componentes C4 e Diagrama de Entidade-Relacionamento), estruturando o padrão *Controller–Service–Repository* com API REST, comunicação JSON via HTTPS e autenticação *stateless* com JWT.
-* **Front-end e Back-end Publicados:** Construção do front-end publicado na **Vercel** (Expo Router, versão web) e da **API REST** hospedada no **Render**, integrados a banco de dados relacional com suporte a consultas georreferenciadas (**PostgreSQL**).
+* **Front-end e Back-end:** Construção do front-end em **React Native com Expo Router e TypeScript**, publicado na **Vercel** (versão web), e da **API REST**, hospedada no **Render** na versão avaliada em novembro. Na versão final, o back-end foi reescrito em **Node.js + Express + TypeScript** (`strict`), mantendo o banco relacional com suporte a consultas georreferenciadas (**PostgreSQL** com PostGIS, no Supabase), autenticação sem estado com JWT e contrato documentado em OpenAPI.
+* **CRUDs completos:** usuários, pontos de coleta, agendamentos, tipos de entidade, categorias de material e conteúdos educativos, com as quatro operações na API e nas telas, além de uma tela **Sobre** com os ODS e os conteúdos educativos para o cidadão.
 * **Fluxos Principais Implementados:**
   * Cadastro e login de usuários com bloqueio de campos vazios, senha incorreta, e-mail inválido e cadastro duplicado;
   * Mapa interativo com carregamento de marcadores de ecopontos, ONGs e pontos de doação, filtros por categoria/material e busca por localização em Belo Horizonte e Nova Lima;
   * Criação de agendamentos de entrega voluntária e recolhimento domiciliar (com validação de endereço em Nova Lima), além de cancelamento e exclusão com persistência após recarregar;
   * Visualização de agendamentos recebidos pelo gestor, aprovação de agendamentos nos pontos do próprio gestor e fluxo de conclusão de triagem;
   * Painel administrativo (/admin) com cadastro, homologação, edição e exclusão de pontos de coleta, gestão e homologação de usuários, painel global de doações e auditoria com registros de data e hora consultáveis por perfil e por busca textual;
-  * Execução de **54 testes automatizados do back-end** (54 de 54 aprovados) e de baterias de testes manuais em 24 e 25/11/2026 em seis frentes de avaliação.
+  * Execução de **54 testes automatizados do back-end** (54 de 54 aprovados) e de baterias de testes manuais em 24 e 25/11/2026 em seis frentes de avaliação; na versão final, a suíte do back-end tem **146 testes** aprovados.
 
 ## 5.3 Os Objetivos Foram Alcançados?
 
@@ -39,6 +40,7 @@ Para atender aos perfis mapeados — **Cidadão / Doador**, **Gestor da Entidade
   * **Edição de perfil e indicadores de impacto:** Nenhuma alteração de nome ou telefone é salva (405 Method Not Allowed em PUT e PATCH em /api/usuarios/me), e os indicadores de impacto apresentam inconsistências entre telas e testes (ex.: 12 kg de óleo gerando 2.400 L de água preservada na prévia do gestor e 12.000 L para o doador; outra triagem somando 2.000 L onde se esperavam 400 L; energia em kWh ausente na triagem e zerada para o cidadão; aba Perfil exibindo tudo zerado, sem pontos creditados e contabilizando agendamentos pendentes como coletas);
   * **Operação do gestor:** Embora a aprovação em ponto próprio funcione, *"Sugerir Nova Data"* não executa nenhuma ação, a recusa com justificativa não é gravada, o painel lista agendamentos de outros pontos com nomes de doadores (15 dos 18 do sistema) e o registro de triagem exibe erro (404) mesmo quando a conclusão é gravada;
   * **Responsividade, feedback e segurança:** As telas Início, Explorar, Agenda, Perfil e Cadastro do aplicativo do cidadão geram rolagem horizontal (excesso de 38 px em 320 x 568 px e de 3 px em 390 x 844 px); /agendamento/novo abre sem login; há função de login "Dev Admin" com dev-bypass-token no código publicado; o cadastro aceita CPF com dígitos verificadores inválidos; faltam cabeçalhos de segurança adicionais; a rota inexistente expõe /_sitemap; e a interface nem sempre reflete a resposta do servidor, exibindo textos crus do Axios;
+  * **Correções posteriores:** A maior parte das falhas acima (edição de perfil, recusa e sugestão de nova data, filtro do painel do gestor, cálculo único do impacto, rotas protegidas, `dev-bypass-token`, validação de CPF e rolagem horizontal) foi corrigida no código após os testes, conforme a seção 4.10. Como essas correções ainda não foram retestadas em um ambiente publicado, a avaliação de alcance parcial foi mantida;
   * **Feedback do cliente/parceiro:** Conforme apontado na estrutura de conclusão da documentação, o registro formal do feedback recebido do cliente/parceiro ainda constitui etapa essencial de validação final do MVP junto às entidades locais.
 
 ## 5.4 Restrições e Limitações
@@ -54,12 +56,14 @@ Conforme estabelecido na seção **2.6 Restrições Arquiteturais** e no escopo 
 
 ### 5.4.2 Limitações Identificadas nos Testes e na Operação
 
-* **Conflito de horários e seleção de datas:** O sistema aceita vários agendamentos para o mesmo local e horário, sem controle de disponibilidade, e a data só pode ser escolhida entre atalhos fixos, sem calendário dinâmico;
-* **Escalabilidade das listagens:** Usuários, doações e registros de auditoria são carregados por completo, sem paginação no servidor, o que tende a aumentar o tempo de carregamento e o consumo de memória no front-end com o crescimento da base;
+* **Conflito de horários e seleção de datas:** O sistema aceita vários agendamentos para o mesmo local e horário, sem controle de disponibilidade, e a data só pode ser escolhida entre atalhos fixos, sem calendário dinâmico. *Atualização: o back-end passou a recusar horário já reservado no mesmo ponto (409); o calendário dinâmico continua como melhoria futura;*
+* **Escalabilidade das listagens:** Usuários, doações e registros de auditoria são carregados por completo, sem paginação no servidor, o que tende a aumentar o tempo de carregamento e o consumo de memória no front-end com o crescimento da base. *Atualização: a API passou a oferecer paginação no servidor para essas três listagens;*
 * **Exclusão física e rigidez cadastral:** A exclusão é física (DELETE), sem exclusão lógica (*soft delete*), não há opção de desativar contas ou pontos com histórico, não é possível alterar o papel de um usuário pelo administrador, não existe tela de edição de perfil institucional na área do gestor e as coordenadas geográficas no cadastro de pontos são digitadas à mão, com risco de erro;
-* **Cobertura de testes e pendências de medição:** Os 54 testes automatizados do back-end não cobrem a ausência das rotas de atualização de perfil e de registro de triagem, encontradas apenas nos testes manuais; além disso, permanecem pendentes a medição do tempo de resposta após inatividade (*cold start* no Render), a validação nos aplicativos nativos Android e iOS e a investigação da divergência no encerramento da sessão do cidadão após atualizar a página (F5).
+* **Cobertura de testes e pendências de medição:** Os 54 testes automatizados do back-end não cobrem a ausência das rotas de atualização de perfil e de registro de triagem, encontradas apenas nos testes manuais (*atualização: a suíte atual, com 146 testes, cobre essas rotas*); além disso, permanecem pendentes a medição do tempo de resposta após inatividade (*cold start* no Render), a validação nos aplicativos nativos Android e iOS e a investigação da divergência no encerramento da sessão do cidadão após atualizar a página (F5).
 
 ## 5.5 Futuro da Aplicação
+
+*Atualização (dezembro de 2026): das correções listadas a seguir, as de prioridade alta e grande parte das de prioridade média e baixa já foram implementadas no código; a seção 4.10 detalha cada uma. Elas permanecem aqui porque ainda precisam ser retestadas em ambiente publicado.*
 
 Com base nas **correções prioritárias consolidadas** e nas **sugestões de melhoria** levantadas na avaliação crítica dos resultados, a evolução futura do EcoLog organiza-se nas seguintes frentes:
 

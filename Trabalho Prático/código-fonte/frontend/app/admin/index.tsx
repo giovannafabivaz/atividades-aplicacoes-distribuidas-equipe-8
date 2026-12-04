@@ -272,6 +272,12 @@ export default function AdminHome() {
       rota: '/admin/doacoes',
     },
     {
+      titulo: 'Conteúdos',
+      subtitulo: 'Educação ambiental',
+      icone: 'book-outline',
+      rota: '/admin/conteudos',
+    },
+    {
       titulo: 'Histórico',
       subtitulo: 'Logs de auditoria',
       icone: 'time-outline',

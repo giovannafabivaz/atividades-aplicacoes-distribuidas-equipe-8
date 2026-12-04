@@ -1,6 +1,6 @@
 -- Correções do relatório de testes (D1 telefone; AG14 energia)
 -- A API não aplica scripts de banco: este script NÃO roda sozinho no deploy.
--- Aplicar manualmente no banco ANTES de publicar a versão do back-end que o utiliza.
+-- Já incluído no script de criação (CRIAR-BANCO.md); só é necessário em bancos antigos.
 -- Todas as instruções são idempotentes (IF NOT EXISTS) e não apagam dados.
 
 -- 1) D1 — telefone do usuário, editável em PATCH /api/usuarios/me.

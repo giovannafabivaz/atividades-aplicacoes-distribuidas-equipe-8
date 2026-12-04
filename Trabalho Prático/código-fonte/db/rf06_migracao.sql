@@ -1,5 +1,5 @@
 -- RF06 — Cálculo automático do impacto ecológico
--- Rodar no SQL Editor do Supabase DEPOIS de combinar com a equipe.
+-- Já incluído no script de criação (CRIAR-BANCO.md); só é necessário em bancos antigos.
 
 -- 1) Peso real do material, informado pelo gestor ao concluir o agendamento
 ALTER TABLE public.agendamento

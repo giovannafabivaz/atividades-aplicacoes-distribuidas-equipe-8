@@ -1,0 +1,17 @@
+{
+  "name": "ex3-api-crud",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/Main.ts",
+    "check": "tsc"
+  },
+  "dependencies": { "express": "^5.3.0" },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0"
+  }
+}

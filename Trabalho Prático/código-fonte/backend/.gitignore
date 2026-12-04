@@ -12,3 +12,7 @@ target/
 !.env.example
 # Logs de execução são arquivos gerados e não devem ser enviados ao repositório.
 *.log
+# Dependências e build do back-end Node/TypeScript.
+node_modules/
+dist/
+coverage/

@@ -1,0 +1,13 @@
+Atividade 11 - React Native (Expo Router)
+
+Conteúdo:
+  exercicio-1-material-construcao/  -> app/ + data/
+  exercicio-2-feira-de-livros/      -> app/ + data/
+
+Como executar cada exercício:
+  1) npx create-expo-app@latest meu-app --template tabs@sdk-57
+  2) cd meu-app
+  3) Exclua a pasta app/(tabs) e o arquivo app/modal.tsx
+  4) Copie as pastas "app" e "data" do exercício para dentro de meu-app
+     (substituindo/mesclando com a pasta app existente)
+  5) npx expo start   (pressione "w" para abrir no navegador)

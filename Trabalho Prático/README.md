@@ -2,7 +2,7 @@
 
 `Sistemas de Informação`
 
-`Trabalho Interdisciplinar: Aplicações para Sustentabilidade (TIS)`
+`Desenvolvimento de Aplicações Distribuídas (DAD)`
 
 `2.2026`
 
@@ -20,7 +20,7 @@ O aplicativo oferece catálogo de pontos de coleta com mapa e filtros, agendamen
 
 ## Orientador
 
-- Cleia Marcia Gomes Amaral
+- Wesley Dias Maciel
 
 ## ODS atendidos
 

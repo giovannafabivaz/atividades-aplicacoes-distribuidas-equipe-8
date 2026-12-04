@@ -1,7 +1,7 @@
 # EcoLog — back-end
 
-API REST em **Node.js + Express + TypeScript** (`strict`), com PostgreSQL/PostGIS no
-Supabase, autenticação JWT sem estado e senhas com bcrypt. Todas as respostas são JSON e
+API REST em **Node.js + Express + TypeScript** (`strict`), com PostgreSQL/PostGIS
+(banco local), autenticação JWT sem estado e senhas com bcrypt. Todas as respostas são JSON e
 os erros seguem o formato único `{ "erro": "mensagem" }`.
 
 ## Estrutura
@@ -14,7 +14,7 @@ os erros seguem o formato único `{ "erro": "mensagem" }`.
 | `src/services/` | Regras de negócio (agendamentos, pontos, administração, conteúdos, impacto...) |
 | `src/db/` | Repositório `pg`, transações e o catálogo SQL (`catalogo.json`) |
 | `src/security/` | JWT (HS256) e hash de senha |
-| `Testes/` | Testes Jest + Supertest com banco simulado (não acessam o Supabase) |
+| `Testes/` | Testes Jest + Supertest com banco simulado (não acessam o banco real) |
 | [`openapi.yaml`](openapi.yaml) | Contrato completo da API (OpenAPI 3), validado por `Testes/openapi.test.ts` |
 
 ## Executar
@@ -25,11 +25,11 @@ cp .env.example .env   # preencha banco e JWT_SECRET; o .env não é versionado
 npm run dev            # http://localhost:3000/api
 ```
 
-Para criar o banco no Supabase e obter os dados de conexão (use o *Session pooler*), veja
-[`../db/CRIAR-BANCO-SUPABASE.md`](../db/CRIAR-BANCO-SUPABASE.md).
+Para instalar o PostgreSQL com PostGIS, criar o banco `ecolog` (DBeaver) e preencher o `.env`, veja
+[`../db/CRIAR-BANCO.md`](../db/CRIAR-BANCO.md).
 
 Variáveis: `DATABASE_URL` **ou** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`;
-`JWT_SECRET` (obrigatória); `PORT` (padrão `3000`); `DB_SSL=false` só para PostgreSQL local;
+`JWT_SECRET` (obrigatória); `PORT` (padrão `3000`); `DB_SSL=true` só para um banco remoto que exija SSL (padrão: sem SSL);
 `IMPACTO_AUTOMATICO_ENABLED` (padrão `true` na API Node: concluir uma doação exige o peso e
 grava o impacto).
 
@@ -42,8 +42,8 @@ npm run build      # gera dist/
 npm start          # executa dist/src/server.js
 ```
 
-Os testes usam um banco simulado e um JWT falso; a execução real do SQL deve ser validada
-contra o Supabase da equipe. Nenhum script de banco é aplicado automaticamente.
+Os testes usam um banco simulado e um JWT falso; a execução real do SQL deve ser conferida
+contra o banco local. Nenhum script de banco é aplicado automaticamente.
 
 ## Impacto ecológico (RF06)
 

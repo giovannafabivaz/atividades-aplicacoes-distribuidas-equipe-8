@@ -22,8 +22,6 @@ Referências utilizadas na fundamentação, na justificativa pelos Objetivos de 
 
 **[10]** POSTGIS PROJECT. **PostGIS documentation**. [S. l.], 2026. Disponível em: https://postgis.net/documentation/. Acesso em: 4 dez. 2026.
 
-**[11]** SUPABASE. **Supabase documentation**. [S. l.], 2026. Disponível em: https://supabase.com/docs. Acesso em: 4 dez. 2026.
-
-**[12]** GOOGLE. **Get started with Maps URLs**. [S. l.], 2026. Disponível em: https://developers.google.com/maps/documentation/urls/get-started. Acesso em: 4 dez. 2026.
+**[11]** GOOGLE. **Get started with Maps URLs**. [S. l.], 2026. Disponível em: https://developers.google.com/maps/documentation/urls/get-started. Acesso em: 4 dez. 2026.
 
 _Os fatores de água, CO₂ e energia por categoria de material usados no cálculo de impacto devem ter suas fontes acrescentadas a esta lista pela equipe._

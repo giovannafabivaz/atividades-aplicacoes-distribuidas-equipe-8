@@ -41,7 +41,7 @@ No aplicativo, a tela **Sobre** (acessível pela tela de boas-vindas e pelo Perf
 |---|---|
 | Front-end | React Native com Expo Router, **TypeScript** (`strict`), Axios |
 | Back-end | **Node.js + Express + TypeScript** (`strict`), `pg`, `jsonwebtoken`, `bcryptjs` |
-| Banco de dados | **PostgreSQL** no Supabase (com PostGIS) |
+| Banco de dados | **PostgreSQL** local (com PostGIS), administrado pelo DBeaver |
 | Arquitetura | API **REST** com JSON, autenticação sem estado por **JWT** e erros no formato `{ "erro": "..." }` |
 | Testes | Jest + Supertest (back-end) |
 | Documentação da API | OpenAPI 3 em [`código-fonte/backend/openapi.yaml`](co%CC%81digo-fonte/backend/openapi.yaml) |
@@ -50,7 +50,7 @@ No aplicativo, a tela **Sobre** (acessível pela tela de boas-vindas e pelo Perf
 
 ### Pré-requisitos
 - **Node.js 18+** e **npm**
-- Um banco **PostgreSQL** com PostGIS no Supabase. Para criar um banco próprio, siga [`código-fonte/db/CRIAR-BANCO-SUPABASE.md`](co%CC%81digo-fonte/db/CRIAR-BANCO-SUPABASE.md)
+- **PostgreSQL** com a extensão PostGIS instalado no computador (e, opcionalmente, o **DBeaver**). Para instalar e criar o banco, siga [`código-fonte/db/CRIAR-BANCO.md`](co%CC%81digo-fonte/db/CRIAR-BANCO.md)
 - Aplicativo **Expo Go** no celular (opcional, para testar em Android ou iOS)
 
 ### 1. Back-end (API Node.js + TypeScript)

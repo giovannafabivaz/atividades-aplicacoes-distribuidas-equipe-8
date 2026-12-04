@@ -74,11 +74,11 @@ A tabela a seguir apresenta os padrões tecnológicos e as ferramentas propostas
 
 | Análise | Design | Implementação | 
 |--- | --- | --- |
-| Persistência de Dados | Banco de Dados Relacional com Extensão Espacial | PostgreSQL com extensão PostGIS, hospedado no Supabase |
+| Persistência de Dados | Banco de Dados Relacional com Extensão Espacial | PostgreSQL com extensão PostGIS (banco local, administrado pelo DBeaver) |
 | Front-end | Framework Mobile Cross-platform | React Native com Expo Router e TypeScript |
 | Back-end | Web API baseada em padrão RESTful | Node.js com framework Express e TypeScript |
 | Autenticação | Autenticação sem estado | JWT (HS256) e senhas com bcrypt |
 | Integração (Geolocalização) | Links de mapa, rota e Street View | Google Maps URLs (sem chave de API) |
 | Documentação da API | Contrato da API REST | OpenAPI 3 (`openapi.yaml`) |
 | Teste de Software | Automação de testes unitários e de integração | Jest e Supertest |
-| Deploy (Hospedagem) | Plataforma de Nuvem (PaaS / IaaS) | Banco no Supabase; front-end web preparado para a Vercel (`vercel.json`); hospedagem da API a definir |
+| Deploy (Hospedagem) | Plataforma de Nuvem (PaaS / IaaS) | Ambiente local de desenvolvimento (API, front-end e banco no mesmo computador); front-end web preparado para a Vercel (`vercel.json`) |

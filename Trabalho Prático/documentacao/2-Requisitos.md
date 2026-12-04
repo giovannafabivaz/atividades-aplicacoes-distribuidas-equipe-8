@@ -19,7 +19,7 @@ As principais funcionalidades a serem atendidas no projeto, alinhadas à visão 
 * Buscar por localização, instituições específicas e termos-chave.
 * Agendar a entrega ou o recolhimento de itens volumosos diretamente com o gestor da entidade.
 * Disponibilizar um feed educativo e informativo contendo guias de triagem, higienização e embalagem de resíduos.
-* Calcular e exibir uma estimativa do impacto ecológico individual gerado pelas ações do usuário, como água preservada e CO₂ evitado (calculado via API).
+* Calcular e exibir uma estimativa do impacto ecológico individual gerado pelas ações do usuário, como água preservada e CO₂ evitado (calculado pelo back-end a partir de fatores por categoria de material).
 * Gerar dashboards de gestão com informações sobre pontos de coletas e entidades com maior demanda.
 
 ## 2.3 Requisitos Funcionais
@@ -74,9 +74,11 @@ A tabela a seguir apresenta os padrões tecnológicos e as ferramentas propostas
 
 | Análise | Design | Implementação | 
 |--- | --- | --- |
-| Persistência de Dados | Banco de Dados Relacional com Extensão Espacial | PostgreSQL (com extensão PostGIS) |
-| Front-end | Framework Mobile Cross-platform | React Native |
-| Back-end | Web API baseada em padrão RESTful | Node.js com framework Express |
-| Integração (Geolocalização) | API Externa de Mapas e Rotas | Google Maps API (ou Mapbox) |
+| Persistência de Dados | Banco de Dados Relacional com Extensão Espacial | PostgreSQL com extensão PostGIS, hospedado no Supabase |
+| Front-end | Framework Mobile Cross-platform | React Native com Expo Router e TypeScript |
+| Back-end | Web API baseada em padrão RESTful | Node.js com framework Express e TypeScript |
+| Autenticação | Autenticação sem estado | JWT (HS256) e senhas com bcrypt |
+| Integração (Geolocalização) | Links de mapa, rota e Street View | Google Maps URLs (sem chave de API) |
+| Documentação da API | Contrato da API REST | OpenAPI 3 (`openapi.yaml`) |
 | Teste de Software | Automação de testes unitários e de integração | Jest e Supertest |
-| Deploy (Hospedagem) | Plataforma de Nuvem (PaaS / IaaS) | AWS, Google Cloud ou Heroku |
+| Deploy (Hospedagem) | Plataforma de Nuvem (PaaS / IaaS) | Banco no Supabase; front-end web preparado para a Vercel (`vercel.json`); hospedagem da API a definir |

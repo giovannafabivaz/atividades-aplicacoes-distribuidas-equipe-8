@@ -1,0 +1,827 @@
+openapi: 3.0.3
+info:
+  title: API EcoLog
+  version: 2.0.0
+  description: |
+    API REST do EcoLog (Node.js + Express + TypeScript, PostgreSQL no Supabase).
+
+    - Autenticação sem estado: `Authorization: Bearer <JWT>` obtido em `POST /auth/login`.
+    - Todas as respostas com corpo são JSON. Erros usam sempre `{ "erro": "mensagem" }`.
+    - Gestores e administradores só acessam rotas protegidas depois de homologados (403 caso contrário).
+    - Códigos usados: 200, 201, 204, 400, 401, 403, 404, 405, 409, 413 e 500.
+servers:
+  - url: http://localhost:3000/api
+    description: Desenvolvimento local
+
+tags:
+  - name: Autenticação
+  - name: Usuários
+  - name: Pontos de coleta
+  - name: Agendamentos
+  - name: Conteúdos educativos
+  - name: Denúncias
+  - name: Gestor
+  - name: Administração
+  - name: Dashboard
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string, example: "Token não informado" }
+    Mensagem:
+      type: object
+      properties:
+        mensagem: { type: string }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        email: { type: string, format: email }
+        telefone: { type: string, nullable: true }
+        tipo_perfil: { type: string, enum: [CIDADAO, GESTOR, ADMINISTRADOR] }
+        status_homologacao: { type: string, enum: [PENDENTE, HOMOLOGADO, REJEITADO] }
+    Ponto:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        tipo_entidade: { type: string }
+        endereco: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        capacidade_recebimento: { type: integer }
+        status_homologacao: { type: string }
+        materiais: { type: array, items: { type: string } }
+    PontoEntrada:
+      type: object
+      required: [nome, tipo_entidade, endereco, latitude, longitude, capacidade_recebimento, materiais]
+      properties:
+        nome: { type: string }
+        tipo_entidade: { type: string }
+        endereco: { type: string }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        capacidade_recebimento: { type: integer, minimum: 0 }
+        materiais: { type: array, items: { type: string } }
+        gestor_id: { type: integer, description: Somente nas rotas do administrador }
+    Agendamento:
+      type: object
+      properties:
+        id: { type: integer }
+        cidadao_id: { type: integer }
+        ponto_id: { type: integer }
+        categoria_id: { type: integer }
+        data_hora: { type: string, format: date-time }
+        tipo: { type: string, enum: [ENTREGA, RECOLHIMENTO] }
+        status: { type: string, enum: [PENDENTE, APROVADO, CONCLUIDO, CANCELADO] }
+        peso_kg: { type: number, nullable: true }
+        data_hora_sugerida: { type: string, format: date-time, nullable: true }
+    AgendamentoEntrada:
+      type: object
+      required: [ponto_id, categoria_id, data_hora, tipo]
+      properties:
+        ponto_id: { type: integer }
+        categoria_id: { type: integer }
+        data_hora: { type: string, format: date-time, description: Deve ser futura }
+        tipo: { type: string, enum: [ENTREGA, RECOLHIMENTO] }
+    Conteudo:
+      type: object
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        tipo: { type: string, example: ARTIGO }
+        corpo_texto: { type: string }
+        categoria_id: { type: integer, nullable: true }
+        categoria_nome: { type: string, nullable: true }
+    ConteudoEntrada:
+      type: object
+      required: [titulo, tipo, corpo_texto]
+      properties:
+        titulo: { type: string, minLength: 3, maxLength: 150 }
+        tipo: { type: string, minLength: 2, maxLength: 50 }
+        corpo_texto: { type: string, minLength: 10, maxLength: 10000 }
+        categoria_id: { type: integer, nullable: true }
+    Catalogo:
+      type: object
+      required: [nome]
+      properties:
+        nome: { type: string }
+        descricao: { type: string }
+  responses:
+    "204":
+      description: Sem conteúdo
+    "400":
+      description: Dados inválidos
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erro" } } }
+    "401":
+      description: Token ausente, inválido ou expirado
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erro" } } }
+    "403":
+      description: Perfil sem permissão ou usuário não homologado
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erro" } } }
+    "404":
+      description: Registro não encontrado
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erro" } } }
+    "409":
+      description: Conflito (duplicidade, vínculo ou estado incompatível)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erro" } } }
+
+paths:
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Login; devolve o JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string }
+                senha: { type: string }
+      responses:
+        "200":
+          description: Autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem: { type: string }
+                  token: { type: string }
+                  usuario: { $ref: "#/components/schemas/Usuario" }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+
+  /usuarios:
+    post:
+      tags: [Usuários]
+      summary: Cadastro público (cidadão ou gestor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email, senha]
+              properties:
+                nome: { type: string }
+                email: { type: string }
+                senha: { type: string, minLength: 8, maxLength: 72 }
+                tipo_perfil: { type: string, enum: [CIDADAO, GESTOR], default: CIDADAO }
+                documento: { type: string, description: CPF ou CNPJ válido (opcional) }
+      responses:
+        "201": { description: Usuário criado }
+        "400": { $ref: "#/components/responses/400" }
+        "409": { $ref: "#/components/responses/409" }
+  /usuarios/me:
+    get:
+      tags: [Usuários]
+      summary: Dados do usuário autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Usuario" } } } }
+        "401": { $ref: "#/components/responses/401" }
+    patch:
+      tags: [Usuários]
+      summary: Atualiza nome e/ou telefone do próprio usuário
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome: { type: string }
+                telefone: { type: string, nullable: true }
+      responses:
+        "200": { description: Perfil atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+  /usuarios/me/impacto:
+    get:
+      tags: [Usuários]
+      summary: Impacto ecológico acumulado do cidadão
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /usuarios/me/impacto/historico:
+    get:
+      tags: [Usuários]
+      summary: Histórico de impacto por agendamento concluído
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+
+  /pontos:
+    get:
+      tags: [Pontos de coleta]
+      summary: Lista pública de pontos homologados e ativos
+      parameters:
+        - { name: busca, in: query, schema: { type: string } }
+        - { name: categoria, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Ponto" } } } } }
+  /pontos/{id}/mapa:
+    get:
+      tags: [Pontos de coleta]
+      summary: Coordenadas e links de mapa, rota e Street View
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: OK }
+        "400": { $ref: "#/components/responses/400" }
+        "404": { $ref: "#/components/responses/404" }
+  /materiais:
+    get:
+      tags: [Pontos de coleta]
+      summary: Categorias de material com fatores de impacto
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+
+  /agendamentos:
+    get:
+      tags: [Agendamentos]
+      summary: Lista conforme o perfil (cidadão, gestor ou admin)
+      description: Cidadão vê os seus; gestor, os dos seus pontos; admin, todos. Admin com `pagina` recebe o formato paginado.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limite, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [TODOS, PENDENTE, APROVADO, CONCLUIDO, CANCELADO] } }
+        - { name: busca, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Agendamentos]
+      summary: Cidadão cria agendamento
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AgendamentoEntrada" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /agendamentos/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      tags: [Agendamentos]
+      summary: Cidadão edita o próprio agendamento (data, tipo, categoria)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/AgendamentoEntrada" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+    delete:
+      tags: [Agendamentos]
+      summary: Cidadão exclui o próprio agendamento
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+  /agendamentos/{id}/status:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Agendamentos]
+      summary: Muda o status do agendamento
+      description: |
+        - Cidadão: `{ "status": "CANCELADO" }` cancela o próprio agendamento.
+        - Gestor/admin: `{ "status": "CANCELADO", "justificativa": "..." }` recusa (10 a 500 caracteres).
+        - Gestor/admin: `APROVADO` ou `CONCLUIDO` (exige `peso_kg` ao concluir); admin pode enviar `reverter: true`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [PENDENTE, APROVADO, CONCLUIDO, CANCELADO] }
+                justificativa: { type: string }
+                peso_kg: { type: number }
+                reverter: { type: boolean }
+      responses:
+        "200": { description: Status atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /agendamentos/{id}/propostas:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Agendamentos]
+      summary: Gestor/admin propõe nova data ao cidadão
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data_hora_sugerida, motivo]
+              properties:
+                data_hora_sugerida: { type: string, format: date-time }
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        "201": { description: Proposta registrada }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /agendamentos/{id}/propostas/atual:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Agendamentos]
+      summary: Cidadão aceita ou recusa a proposta pendente
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decisao]
+              properties:
+                decisao: { type: string, enum: [ACEITA, RECUSADA] }
+      responses:
+        "200": { description: Resposta registrada }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+
+  /conteudos:
+    get:
+      tags: [Conteúdos educativos]
+      summary: Lista pública
+      parameters:
+        - { name: categoria, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Conteudo" } } } } }
+    post:
+      tags: [Conteúdos educativos]
+      summary: Administrador cadastra conteúdo
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ConteudoEntrada" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /conteudos/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Conteúdos educativos]
+      summary: Detalhe público
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Conteudo" } } } }
+        "400": { $ref: "#/components/responses/400" }
+        "404": { $ref: "#/components/responses/404" }
+    put:
+      tags: [Conteúdos educativos]
+      summary: Administrador substitui o conteúdo
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ConteudoEntrada" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+    delete:
+      tags: [Conteúdos educativos]
+      summary: Administrador exclui o conteúdo
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+
+  /denuncias:
+    get:
+      tags: [Denúncias]
+      summary: Denúncias enviadas pelo cidadão autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Denúncias]
+      summary: Cidadão denuncia/avalia um ponto de coleta
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ponto_id, motivo]
+              properties:
+                ponto_id: { type: integer }
+                motivo: { type: string }
+      responses:
+        "201": { description: Criada }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+
+  /gestor/pontos:
+    get:
+      tags: [Gestor]
+      summary: Pontos do gestor autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Gestor]
+      summary: Gestor cadastra ponto (fica pendente de homologação)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PontoEntrada" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /gestor/pontos/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Gestor]
+      summary: Gestor edita o próprio ponto
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/PontoEntrada" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+  /gestor/pontos/{id}/ativo:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Gestor]
+      summary: Liga/desliga a disponibilidade do ponto
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ativo]
+              properties:
+                ativo: { type: boolean }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+  /gestor/tipos-entidade:
+    get:
+      tags: [Gestor]
+      summary: Tipos de entidade para o formulário do gestor
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /gestor/materiais:
+    get:
+      tags: [Gestor]
+      summary: Materiais para o formulário do gestor
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+
+  /admin/historico:
+    get:
+      tags: [Administração]
+      summary: Histórico de atividades (auditoria), paginado
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /admin/pendentes:
+    get:
+      tags: [Administração]
+      summary: Usuários e pontos aguardando homologação
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /admin/gestores:
+    get:
+      tags: [Administração]
+      summary: Gestores homologados (para vincular pontos)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /admin/usuarios:
+    get:
+      tags: [Administração]
+      summary: Lista usuários (filtros e paginação opcionais)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: busca, in: query, schema: { type: string } }
+        - { name: perfil, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: pagina, in: query, schema: { type: integer } }
+        - { name: limite, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /admin/usuarios/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Edita nome e e-mail de um usuário
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email]
+              properties:
+                nome: { type: string }
+                email: { type: string }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+    delete:
+      tags: [Administração]
+      summary: Exclui um usuário sem vínculos
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /admin/usuarios/{id}/homologacao:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Homologa/rejeita um pendente, ou devolve um rejeitado para PENDENTE
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [HOMOLOGADO, REJEITADO, PENDENTE] }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+  /admin/pontos:
+    get:
+      tags: [Administração]
+      summary: Todos os pontos (qualquer status)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Administração]
+      summary: Administrador cadastra ponto para um gestor
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PontoEntrada" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /admin/pontos/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Edita um ponto
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/PontoEntrada" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+    delete:
+      tags: [Administração]
+      summary: Exclui um ponto sem vínculos
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /admin/pontos/{id}/homologacao:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Homologa ou rejeita um ponto pendente
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [HOMOLOGADO, REJEITADO] }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+  /admin/tipos-entidade:
+    get:
+      tags: [Administração]
+      summary: Lista tipos de entidade
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Administração]
+      summary: Cadastra tipo de entidade
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Catalogo" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "409": { $ref: "#/components/responses/409" }
+  /admin/tipos-entidade/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Renomeia tipo de entidade
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Catalogo" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+    delete:
+      tags: [Administração]
+      summary: Exclui tipo de entidade sem pontos vinculados
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+  /admin/materiais:
+    get:
+      tags: [Administração]
+      summary: Lista categorias de material
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+    post:
+      tags: [Administração]
+      summary: Cadastra categoria de material
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Catalogo" } } }
+      responses:
+        "201": { description: Criado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "409": { $ref: "#/components/responses/409" }
+  /admin/materiais/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Administração]
+      summary: Edita categoria de material
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Catalogo" } } }
+      responses:
+        "200": { description: Atualizado }
+        "400": { $ref: "#/components/responses/400" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+    delete:
+      tags: [Administração]
+      summary: Exclui categoria de material sem vínculos
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { $ref: "#/components/responses/204" }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+        "404": { $ref: "#/components/responses/404" }
+        "409": { $ref: "#/components/responses/409" }
+
+  /dashboard/geral:
+    get:
+      tags: [Dashboard]
+      summary: Indicadores gerais
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }
+  /dashboard/agendamentos:
+    get:
+      tags: [Dashboard]
+      summary: Agendamentos agrupados por status
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: OK }
+        "401": { $ref: "#/components/responses/401" }
+        "403": { $ref: "#/components/responses/403" }

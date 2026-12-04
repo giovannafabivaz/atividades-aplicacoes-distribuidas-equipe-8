@@ -48,6 +48,7 @@ disponíveis sem chave; a exibição dentro da tela pertence ao aplicativo.
 
 | Documento | Conteúdo |
 |---|---|
+| [openapi.yaml](openapi.yaml) | Contrato REST da API Node.js + TypeScript (todas as rotas, corpos e códigos de status). Validado por `Testes/openapi.test.ts`. |
 | [Estudos.md](Estudos.md) | Explicação completa das camadas, classes reais, decisões e fluxo de uma requisição. |
 | [ARQUITETURA.md](ARQUITETURA.md) | Estrutura técnica, responsabilidades, testes e os 48 endpoints. |
 | [API-ROTAS-MAPAS.md](API-ROTAS-MAPAS.md) | Contratos de coordenadas e links de mapa, rota e Street View. |

@@ -372,6 +372,17 @@ export default function WelcomeScreen() {
 
 
 
+            {/* Sobre o app e os ODS (público) */}
+            <TouchableOpacity
+              style={styles.linkSobre}
+              onPress={() => router.push('/sobre')}
+              activeOpacity={0.7}
+              accessibilityRole="link"
+            >
+              <Ionicons name="leaf-outline" size={15} color="#15803D" />
+              <Text style={styles.linkSobreText}>Conheça o EcoLog e os ODS</Text>
+            </TouchableOpacity>
+
             {/* Divisor */}
 
             <View style={styles.dividerRow}>
@@ -433,6 +444,18 @@ export default function WelcomeScreen() {
 
 
 const styles = StyleSheet.create({
+  linkSobre: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+  },
+  linkSobreText: {
+    color: '#15803D',
+    fontWeight: '600',
+    fontSize: 13,
+  },
 
   container: {
 

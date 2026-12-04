@@ -309,6 +309,12 @@ export default function PerfilScreen() {
               <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
             </TouchableOpacity>
 
+            <TouchableOpacity style={styles.configItem} onPress={() => router.push('/sobre')} activeOpacity={0.7}>
+              <Text style={styles.configEmoji}>🌱</Text>
+              <Text style={styles.configText}>Sobre o EcoLog e os ODS</Text>
+              <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
+            </TouchableOpacity>
+
             <TouchableOpacity style={styles.configItem} onPress={() => setModalPrivacidade(true)} activeOpacity={0.7}>
               <Text style={styles.configEmoji}>🔒</Text>
               <Text style={styles.configText}>Privacidade e LGPD</Text>
